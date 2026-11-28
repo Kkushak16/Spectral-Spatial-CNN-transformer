@@ -83,7 +83,16 @@ def train(cfg: dict) -> dict:
     aux = IndexHead(getattr(model, "encoder", model).out_dim if hasattr(getattr(model, "encoder", model), "out_dim")
                     else 128) if use_index else None
     params = list(model.parameters()) + (list(aux.parameters()) if aux else [])
-    opt = torch.optim.AdamW(params, lr=tc["lr"], weight_decay=tc["weight_decay"])
+    g0 = _gate(model)
+    gate_ids = {id(p) for p in g0.parameters()} if g0 is not None else set()
+    groups = [{"params": [p for p in params if id(p) not in gate_ids]}]
+    if gate_ids:  # weight decay must not pull the band scores together (same as the BEN S5 job)
+        groups.append({"params": list(g0.parameters()), "weight_decay": 0.0})
+    opt = torch.optim.AdamW(groups, lr=tc["lr"], weight_decay=tc["weight_decay"])
+    # gated models: freeze the selection after this fraction of epochs, then fine-tune the fixed k bands;
+    # the best checkpoint is taken only from frozen epochs so the reported model has its final bands
+    freeze_at = m.get("gate_freeze_at")
+    freeze_ep = max(1, int(freeze_at * tc["epochs"])) if (g0 is not None and freeze_at) else None
     steps = tc["epochs"] * int(np.ceil(len(tr) / tc["batch_size"]))
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=tc["lr"], total_steps=steps, pct_start=0.1) \
         if tc.get("scheduler") == "onecycle" else torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
@@ -98,6 +107,10 @@ def train(cfg: dict) -> dict:
     best, best_ep, hist, bad = -1.0, -1, [], 0
     t_start = time.time()
     for ep in range(tc["epochs"]):
+        if freeze_ep is not None and ep == freeze_ep:
+            g0.freeze()
+            print(f"  bands frozen before epoch {ep}: "
+                  f"{','.join(ds.band_names[i] for i in g0.selected_indices().tolist())}", flush=True)
         model.train(); aux and aux.train()
         t0, tot, n = time.time(), {"task": 0.0, "sparse": 0.0, "index": 0.0, "cons": 0.0}, 0
         for b in tr.batches(tc["batch_size"], shuffle=True, augment=bool(tc.get("augment")),
@@ -135,7 +148,9 @@ def train(cfg: dict) -> dict:
         hist.append(row)
         print(f"  ep{ep:02d} {row['time_s']:5.1f}s task={row['task']:.4f} val_acc={ev['acc']:.4f} "
               f"f1={ev['macro_f1']:.4f}" + (f" bands={row.get('bands')}" if g is not None else ""), flush=True)
-        if ev["acc"] > best:
+        if freeze_ep is not None and ep < freeze_ep:
+            pass  # selection not final yet: never checkpoint
+        elif ev["acc"] > best:
             best, best_ep, bad = ev["acc"], ep, 0
             torch.save({"model": model.state_dict(), "aux": aux.state_dict() if aux else None}, run_dir / "best.pt")
         else:
@@ -164,6 +179,11 @@ def train(cfg: dict) -> dict:
     if g is not None:
         from agrispec.models.gate import export_k_channel
         cost_model = export_k_channel(g, model.encoder)
+        model.eval()
+        with torch.no_grad():
+            xb = next(iter(va.batches(64)))["x"]
+            res["k_channel_logit_gap"] = float((model(xb) - cost_model.from_full(xb)).abs().max())
+        res["gate_frozen_epoch"] = freeze_ep
     res["cost"] = cost_report(cost_model, len(res.get("selected_bands", ds.band_names)))
     res["cost"]["params_train_incl_aux"] = sum(p.numel() for p in params)
     save_json(res, run_dir / "metrics.json")

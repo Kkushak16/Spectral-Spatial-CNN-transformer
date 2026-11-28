@@ -1,0 +1,5 @@
+inherit: ../base.yaml
+name: S5_gate_k4_12band
+# Phase 8 sparse gate: B8 v2 CNN-Transformer backbone + static straight-through top-k band gate (D-006).
+# Selection frozen after 70 % of epochs, then the fixed k bands are fine-tuned (same as kaggle_jobs/ben_s5_gate_k*).
+model: {name: cnn_transformer, embed_dim: 128, heads: 4, depth: 2, token_stage: 2, gate: topk_st, k: 4, gate_freeze_at: 0.7}

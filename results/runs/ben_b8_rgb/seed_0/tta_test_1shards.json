@@ -1,0 +1,111 @@
+{
+  "run": "ben_b8_rgb/seed_0",
+  "patches": 2000,
+  "minutes": 4.3,
+  "d0_macro_mAP": 0.689,
+  "dihedral_mean": 0.6894,
+  "dihedral_std": 0.0027,
+  "tta_macro_mAP": 0.6963,
+  "tta_micro_mAP": 0.8454,
+  "tta_macro_f1": 0.6017,
+  "gain_0.9_macro_mAP": 0.7037,
+  "gain_1.1_macro_mAP": 0.665,
+  "noise_0.03_macro_mAP": 0.6909,
+  "per_variant": {
+    "d0": {
+      "macro_mAP": 0.6889538385922734,
+      "micro_mAP": 0.8409420340658368,
+      "macro_f1": 0.5984076003251262,
+      "micro_f1": 0.7158140027539456
+    },
+    "d1": {
+      "macro_mAP": 0.6906125490476721,
+      "micro_mAP": 0.8425736560447475,
+      "macro_f1": 0.5954508788896571,
+      "micro_f1": 0.7164975974372664
+    },
+    "d2": {
+      "macro_mAP": 0.6929661236776478,
+      "micro_mAP": 0.8414978635761685,
+      "macro_f1": 0.5937867809701722,
+      "micro_f1": 0.7112863689651497
+    },
+    "d3": {
+      "macro_mAP": 0.6848389847629271,
+      "micro_mAP": 0.8418970890867101,
+      "macro_f1": 0.5965225156171131,
+      "micro_f1": 0.7142249627897087
+    },
+    "d4": {
+      "macro_mAP": 0.6929434757269952,
+      "micro_mAP": 0.8434410650841753,
+      "macro_f1": 0.5968853276190395,
+      "micro_f1": 0.7170898229144442
+    },
+    "d5": {
+      "macro_mAP": 0.6886676645566598,
+      "micro_mAP": 0.8405582832186621,
+      "macro_f1": 0.6018014905044914,
+      "micro_f1": 0.7148791138566407
+    },
+    "d6": {
+      "macro_mAP": 0.6885889995213584,
+      "micro_mAP": 0.8434607920887115,
+      "macro_f1": 0.5987602382535973,
+      "micro_f1": 0.7177959791511541
+    },
+    "d7": {
+      "macro_mAP": 0.687603969862076,
+      "micro_mAP": 0.8405485852553038,
+      "macro_f1": 0.6029320312632304,
+      "micro_f1": 0.7177104234871686
+    },
+    "gain_0.9": {
+      "macro_mAP": 0.7037343556353728,
+      "micro_mAP": 0.8552660195738916,
+      "macro_f1": 0.6129064041980823,
+      "micro_f1": 0.7339353212935741
+    },
+    "gain_1.1": {
+      "macro_mAP": 0.6650432113536175,
+      "micro_mAP": 0.8204858907237653,
+      "macro_f1": 0.5746416559776978,
+      "micro_f1": 0.6912382799870675
+    },
+    "noise_0.03": {
+      "macro_mAP": 0.6909349919706158,
+      "micro_mAP": 0.8192591914502797,
+      "macro_f1": 0.5998955241811068,
+      "micro_f1": 0.7124544033350704
+    }
+  },
+  "tta": {
+    "macro_mAP": 0.6962778602702577,
+    "micro_mAP": 0.8454069557547703,
+    "macro_f1": 0.6017122624784746,
+    "micro_f1": 0.7182978723404255,
+    "classes_scored": 13,
+    "n": 2000,
+    "per_class_AP": {
+      "Agro-forestry areas": null,
+      "Arable land": 0.9812,
+      "Beaches, dunes, sands": null,
+      "Broad-leaved forest": 0.2743,
+      "Coastal wetlands": null,
+      "Complex cultivation patterns": 0.5617,
+      "Coniferous forest": 0.7958,
+      "Industrial or commercial units": 0.5195,
+      "Inland waters": 0.8836,
+      "Inland wetlands": 0.459,
+      "Land principally occupied by agriculture, with significant areas of natural vegetation": 0.6089,
+      "Marine waters": 0.9992,
+      "Mixed forest": 0.5214,
+      "Moors, heathland and sclerophyllous vegetation": null,
+      "Natural grassland and sparsely vegetated areas": null,
+      "Pastures": 0.8608,
+      "Permanent crops": null,
+      "Transitional woodland, shrub": 0.7193,
+      "Urban fabric": 0.8668
+    }
+  }
+}

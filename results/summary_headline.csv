@@ -1,0 +1,14 @@
+dataset,split,train_fraction,config,model,bands,metric,n_seeds,mean,std,min,max,vs_12_n_pairs,vs_12_diff_mean,vs_12_diff_std,vs_12_diff_unpaired,vs_12_wins,vs_12_overlap,vs_rgb_n_pairs,vs_rgb_diff_mean,vs_rgb_diff_std,vs_rgb_diff_unpaired,vs_rgb_wins,vs_rgb_overlap
+EuroSAT,eurosat_grouped_s0,1.0,B2_cnn_rgb,Compact CNN (B2),RGB,test_acc,5,0.969481,0.00189,0.966481,0.971296,5,-0.012926,0.002923,-0.012926,0,False,,,,,,
+EuroSAT,eurosat_grouped_s0,1.0,B3_cnn_12band,Compact CNN (B3),12,test_acc,5,0.982407,0.001829,0.979444,0.984444,,,,,,,5,0.012926,0.002923,0.012926,5,False
+EuroSAT,eurosat_grouped_s0,1.0,B8_cnntr_12band_v2,CNN-Transformer (B8),12,test_acc,5,0.980444,0.000803,0.979259,0.981481,5,-0.001963,0.002248,-0.001963,1,True,5,0.010963,0.00252,0.010963,5,False
+EuroSAT,eurosat_random_s0,1.0,B2_cnn_rgb_random,Compact CNN (B2),RGB,test_acc,1,0.974815,,0.974815,0.974815,1,-0.010556,,-0.010556,0,,,,,,,
+EuroSAT,eurosat_random_s0,1.0,B3_cnn_12band_random,Compact CNN (B3),12,test_acc,1,0.98537,,0.98537,0.98537,,,,,,,1,0.010556,,0.010556,1,
+EuroSAT,eurosat_random_s0,1.0,B8_cnntr_12band_v2_random,CNN-Transformer (B8),12,test_acc,1,0.987037,,0.987037,0.987037,1,0.001667,,0.001667,1,,1,0.012222,,0.012222,1,
+BigEarthNet,official,1.0,B8_cnntr_rgb_ben,"CNN-Transformer, RGB",RGB,macro_mAP,3,0.647939,0.008138,0.639933,0.656203,3,-0.036927,0.007197,-0.036927,0,False,,,,,,
+BigEarthNet,official,1.0,S5_gate_k3_ben,"S5 learned gate, k=3",gate k=3,macro_mAP,1,0.669299,,0.669299,0.669299,1,-0.023262,,-0.015567,0,,1,0.02162,,0.02136,1,
+BigEarthNet,official,1.0,B8_cnntr_rgbnir_ben,"CNN-Transformer, RGB+NIR",RGB+NIR,macro_mAP,3,0.672347,0.004547,0.667236,0.675947,3,-0.012519,0.007765,-0.012519,0,True,3,0.024408,0.005869,0.024408,3,False
+BigEarthNet,official,1.0,S5_gate_k4_ben,"S5 learned gate, k=4",gate k=4,macro_mAP,2,0.67097,0.018161,0.658129,0.683812,2,-0.01071,0.002773,-0.013895,0,True,2,0.027164,0.012684,0.023032,2,False
+BigEarthNet,official,1.0,B8_cnntr_fixed6_ben,"CNN-Transformer, fixed 6 (gate seed-0 bands)",6: B01+B04+B05+B8A+B11+B12,macro_mAP,3,0.677299,0.008973,0.672041,0.687659,3,-0.007567,0.011342,-0.007567,1,True,3,0.02936,0.004207,0.02936,3,False
+BigEarthNet,official,1.0,S5_gate_k6_ben,"S5 learned gate, k=6",gate k=6,macro_mAP,3,0.671613,0.004365,0.667772,0.676359,3,-0.013253,0.016431,-0.013253,1,True,3,0.023675,0.011391,0.023675,3,False
+BigEarthNet,official,1.0,B8_cnntr_12band_ben,"CNN-Transformer, 12 bands",12,macro_mAP,3,0.684866,0.0122,0.670799,0.692561,,,,,,,3,0.036927,0.007197,0.036927,3,False

@@ -1,0 +1,13 @@
+{
+  "split_hash": "2d1691cfbb34",
+  "norm_hash": "d9c848d1ca77",
+  "band_map_hash": "75bc14ca3963",
+  "bands": [
+    "B04",
+    "B03",
+    "B02"
+  ],
+  "n_train": 18900,
+  "n_val": 2700,
+  "config_hash": "100161dbe9"
+}

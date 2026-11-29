@@ -205,7 +205,16 @@ Learned gate on the CNN-Transformer, grouped split, 3 seeds:
 | k = 4 | 0.967 ± 0.004 | 0.16 |
 | k = 6 | 0.975 ± 0.002 | 0.34 |
 
-Twelve bands beat RGB in every seed on all three splits, by 1.0 to 1.9 points. The CNN-Transformer matches but does not beat the 12-band CNN. With 10 % of the training data, 12 bands beat RGB by 6.7 points (0.936 ± 0.004 against 0.869 ± 0.007), so the extra bands help most when labels are scarce. As on BigEarthNet, the gate picks a different band set in each seed.
+Twelve bands beat RGB in every seed on all three splits, by 1.0 to 1.9 points. The CNN-Transformer matches but does not beat the 12-band CNN. The 12-band advantage grows as training labels get scarcer (grouped split, 3 seeds; full data uses 5):
+
+| Training data | RGB CNN | 12-band CNN | Gain |
+|---|---|---|---|
+| 10 % | 0.869 ± 0.007 | 0.936 ± 0.004 | +6.7 points |
+| 20 % | 0.915 ± 0.008 | 0.963 ± 0.000 | +4.7 points |
+| 50 % | 0.955 ± 0.005 | 0.977 ± 0.002 | +2.2 points |
+| 100 % | 0.969 ± 0.002 | 0.982 ± 0.002 | +1.3 points |
+
+ As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 
 All aggregated results, including per-seed differences against RGB and 12 bands, are in `results/summary_all.md` and `results/summary_all.csv`. Rebuild them with:
 

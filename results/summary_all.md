@@ -1,6 +1,6 @@
 # AgriSpec-XAI — summary of all finished runs
 
-Generated 2026-11-29 17:38 by `scripts/summarize_all.py` from 56 EuroSAT and 26 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
+Generated 2026-11-29 18:50 by `scripts/summarize_all.py` from 60 EuroSAT and 26 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
 
 Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); BigEarthNet values are test-set scores ×100 (119,825 patches, official split). "1 seed" means no spread is available — not a claim.
 
@@ -31,8 +31,8 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 
 | Model | Bands | Seeds | Mean ± std | Seed range | Δ vs RGB | Δ vs 12 bands |
 |---|---|---|---|---|---|---|
-| Compact CNN (B2) | RGB | 1 | 95.87 (1 seed) | 95.87–95.87 | ref | -1.96 (n=1, 0/1 up); overlap n/a (1 seed) |
-| Compact CNN (B3) | 12 | 1 | 97.83 (1 seed) | 97.83–97.83 | +1.96 (n=1, 1/1 up); overlap n/a (1 seed) | ref |
+| Compact CNN (B2) | RGB | 3 | 95.50 ± 0.45 | 95.00–95.87 | ref | -2.17 ± 0.45 (n=3, 0/3 up); no overlap |
+| Compact CNN (B3) | 12 | 3 | 97.67 ± 0.18 | 97.48–97.83 | +2.17 ± 0.45 (n=3, 3/3 up); no overlap | ref |
 
 ### EuroSAT — split `eurosat_grouped_s0`, train fraction 0.2 — metric: test_acc
 
@@ -88,8 +88,8 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | eurosat_grouped_s0 | 1 | S5 learned gate, k=3 | gate k=3 | 3 (0 1 2) | 96.72 ± 0.10 | 96.62 ± 0.11 | 96.00 ± 0.21 | 96.25 ± 0.12 | 1.59 | 73.9 |
 | eurosat_grouped_s0 | 1 | S5 learned gate, k=4 | gate k=4 | 3 (0 1 2) | 96.73 ± 0.42 | 96.61 ± 0.44 | 96.11 ± 0.93 | 96.64 ± 0.50 | 1.59 | 74.2 |
 | eurosat_grouped_s0 | 1 | S5 learned gate, k=6 | gate k=6 | 3 (0 1 2) | 97.52 ± 0.22 | 97.44 ± 0.23 | 97.21 ± 0.27 | 97.42 ± 0.19 | 1.59 | 74.8 |
-| eurosat_grouped_s0 | 0.5 | Compact CNN (B2) | RGB | 1 (0) | 95.87 (1 seed) | 95.76 (1 seed) | 94.75 (1 seed) | 95.37 (1 seed) | 1.23 | 64.2 |
-| eurosat_grouped_s0 | 0.5 | Compact CNN (B3) | 12 | 1 (0) | 97.83 (1 seed) | 97.78 (1 seed) | 97.65 (1 seed) | 97.22 (1 seed) | 1.23 | 66.8 |
+| eurosat_grouped_s0 | 0.5 | Compact CNN (B2) | RGB | 3 (0 1 2) | 95.50 ± 0.45 | 95.36 ± 0.47 | 94.35 ± 0.55 | 95.22 ± 0.15 | 1.23 | 64.2 |
+| eurosat_grouped_s0 | 0.5 | Compact CNN (B3) | 12 | 3 (0 1 2) | 97.67 ± 0.18 | 97.61 ± 0.19 | 97.51 ± 0.17 | 97.47 ± 0.26 | 1.23 | 66.8 |
 | eurosat_grouped_s0 | 0.2 | Compact CNN (B2) | RGB | 3 (0 1 2) | 91.54 ± 0.82 | 91.27 ± 0.87 | 89.69 ± 1.02 | 91.37 ± 0.70 | 1.23 | 64.2 |
 | eurosat_grouped_s0 | 0.2 | Compact CNN (B3) | 12 | 3 (0 1 2) | 96.25 ± 0.02 | 96.15 ± 0.04 | 96.19 ± 0.61 | 94.81 ± 0.33 | 1.23 | 66.8 |
 | eurosat_grouped_s0 | 0.1 | Compact CNN (B2) | RGB | 3 (0 1 2) | 86.94 ± 0.67 | 86.53 ± 0.71 | 84.98 ± 0.45 | 88.25 ± 0.38 | 1.23 | 64.2 |

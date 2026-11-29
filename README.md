@@ -121,7 +121,7 @@ python scripts/train.py configs/runs/b8_cnn_transformer_12band.yaml --set model.
 python -m pytest -q
 ```
 
-Training results and checkpoints are written locally under `results/`; these generated artifacts are excluded from version control.
+Each run appends a row to `results/results.csv` and writes its config and metrics to `results/runs/`. Checkpoints, logs and predictions stay local and are not committed.
 
 `configs/base.yaml` sets `num_threads: 10` for CPU training. Change it to suit your machine, or override it per run with `--set num_threads=4`.
 
@@ -154,23 +154,62 @@ kaggle kernels push -p kaggle_jobs/ben_fixed6 --accelerator NvidiaTeslaT4
 kaggle kernels push -p kaggle_jobs/ben_rgbnir --accelerator NvidiaTeslaT4
 ```
 
-CNN-Transformer on the official test split (119,825 patches, 19 classes, mean ± std of 3 seeds; a single value means one seed):
+Kaggle jobs for the gate, physics-head (`ben_s6_*`), control-head (`ben_s6c_*`) and consistency-loss (`ben_s7_*`) runs follow the same pattern; see `kaggle_jobs/`.
 
-| Input | Bands | Macro mAP | Micro mAP | Macro F1 | Micro F1 |
-|---|---|---|---|---|---|
-| RGB (B04, B03, B02) | 3 | 0.648 ± 0.008 | 0.827 ± 0.005 | 0.571 ± 0.015 | 0.722 ± 0.007 |
-| Learned gate, k = 3 (chose B04, B08, B12) | 3 | 0.669 | 0.837 | 0.578 | 0.736 |
-| RGB+NIR (adds B08) | 4 | 0.672 ± 0.005 | 0.839 ± 0.006 | 0.605 ± 0.008 | 0.738 ± 0.006 |
-| Learned gate, k = 4 (chose B04, B8A, B11, B12) | 4 | 0.684 | 0.840 | 0.605 | 0.739 |
-| Learned gate, k = 6 | 6 | 0.672 ± 0.004 | 0.837 ± 0.009 | 0.590 ± 0.015 | 0.735 ± 0.009 |
-| Gate's seed-0 bands (B01, B04, B05, B8A, B11, B12), trained from scratch | 6 | 0.677 ± 0.009 | 0.837 ± 0.005 | 0.600 ± 0.010 | 0.739 ± 0.007 |
-| All 12 bands | 12 | 0.685 ± 0.012 | 0.846 ± 0.007 | 0.619 ± 0.014 | 0.746 ± 0.009 |
+CNN-Transformer on the official test split (119,825 patches, 19 classes). Values are mean ± sample std over seeds; a single value means one seed.
 
-The learned 6-band models recover about two thirds of the gap between RGB and 12 bands. Each seed of the gate chose a different set; only B04 and B11 were chosen every time, and scores stayed within about 0.01. A plain RGB+NIR model scored about the same with 4 bands. The first k = 4 gate dropped blue and green, kept red, near-infrared and both shortwave-infrared bands, and scored above every RGB+NIR seed and close to 12 bands; k = 3 and 4 have one seed each so far. Seed 0 of the gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit.
+| Input | Bands | Seeds | Macro mAP | Micro mAP | Macro F1 | Micro F1 |
+|---|---|---|---|---|---|---|
+| RGB (B04, B03, B02) | 3 | 3 | 0.648 ± 0.008 | 0.827 ± 0.005 | 0.571 ± 0.015 | 0.722 ± 0.007 |
+| Learned gate, k = 3 | 3 | 3 | 0.655 ± 0.018 | 0.825 ± 0.013 | 0.565 ± 0.016 | 0.725 ± 0.014 |
+| Gate k = 3 + physics head | 3 | 1 | 0.668 | 0.836 | 0.580 | 0.736 |
+| Gate k = 3 + control head | 3 | 1 | 0.669 | 0.835 | 0.586 | 0.736 |
+| RGB+NIR (adds B08) | 4 | 3 | 0.672 ± 0.005 | 0.839 ± 0.006 | 0.605 ± 0.008 | 0.738 ± 0.006 |
+| Learned gate, k = 4 | 4 | 3 | 0.673 ± 0.013 | 0.839 ± 0.009 | 0.599 ± 0.011 | 0.736 ± 0.012 |
+| Gate k = 4 + physics head | 4 | 1 | 0.665 | 0.830 | 0.581 | 0.729 |
+| Learned gate, k = 6 | 6 | 3 | 0.672 ± 0.004 | 0.837 ± 0.009 | 0.590 ± 0.015 | 0.735 ± 0.009 |
+| Gate's seed-0 bands (B01, B04, B05, B8A, B11, B12), trained from scratch | 6 | 3 | 0.677 ± 0.009 | 0.837 ± 0.005 | 0.600 ± 0.010 | 0.739 ± 0.007 |
+| All 12 bands | 12 | 3 | 0.685 ± 0.012 | 0.846 ± 0.007 | 0.619 ± 0.014 | 0.746 ± 0.009 |
+
+Bands chosen by the learned gate in each seed:
+
+| Gate | Seed 0 | Seed 1 | Seed 2 | Mean Jaccard overlap |
+|---|---|---|---|---|
+| k = 3 | B04, B08, B12 | B02, B8A, B11 | B04, B06, B11 | 0.13 |
+| k = 4 | B04, B8A, B11, B12 | B02, B05, B8A, B11 | B03, B05, B08, B11 | 0.27 |
+| k = 6 | B01, B04, B05, B8A, B11, B12 | B02, B04, B05, B08, B11, B12 | B01, B03, B04, B06, B08, B11 | 0.39 |
+
+Every multispectral input beats RGB, and 12 bands score highest. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. With one seed each so far, the physics auxiliary head scores the same as a control head of equal size, and both chose the same bands as each other, so the head has not yet shown an effect on selection. Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
 
 Averaging the three seeds' predictions (`scripts/ben_postprocess.py`) raises test macro mAP to 0.710 for 12 bands, 0.700 for the fixed 6 bands, 0.693 for RGB+NIR and 0.669 for RGB.
 
-Per-seed and per-class scores are in `results/runs/ben_*_summary_3seeds.csv` (rebuild the 4- and 6-band ones with `scripts/ben_summary.py`). The seed-by-seed comparison is in `results/runs/ben_b8_rgb_vs_12band.csv`.
+Per-seed and per-class scores are in `results/runs/ben_*_summary_3seeds.csv` (rebuild with `scripts/ben_summary.py`). The seed-by-seed comparison is in `results/runs/ben_b8_rgb_vs_12band.csv`.
+
+## EuroSAT results
+
+Test accuracy, mean ± sample std over seeds (30 epochs, no early stopping). The grouped split is the primary one; the random and geographic splits test how much the result depends on the split.
+
+| Model | Grouped (5 seeds) | Random (3 seeds) | Geographic (3 seeds) |
+|---|---|---|---|
+| Compact CNN, RGB | 0.969 ± 0.002 | 0.975 ± 0.001 | 0.926 ± 0.001 |
+| Compact CNN, 12 bands | 0.982 ± 0.002 | 0.986 ± 0.001 | 0.944 ± 0.005 |
+| CNN-Transformer, 12 bands | 0.980 ± 0.001 | 0.987 ± 0.001 | 0.938 ± 0.011 |
+
+Learned gate on the CNN-Transformer, grouped split, 3 seeds:
+
+| Gate | Test accuracy | Mean Jaccard overlap of chosen bands |
+|---|---|---|
+| k = 3 | 0.967 ± 0.001 | 0.13 |
+| k = 4 | 0.967 ± 0.004 | 0.16 |
+| k = 6 | 0.975 ± 0.002 | 0.34 |
+
+Twelve bands beat RGB in every seed on all three splits, by 1.0 to 1.9 points. The CNN-Transformer matches but does not beat the 12-band CNN. With 10 % of the training data, 12 bands beat RGB by 6.7 points (0.936 ± 0.004 against 0.869 ± 0.007), so the extra bands help most when labels are scarce. As on BigEarthNet, the gate picks a different band set in each seed.
+
+All aggregated results, including per-seed differences against RGB and 12 bands, are in `results/summary_all.md` and `results/summary_all.csv`. Rebuild them with:
+
+```powershell
+python scripts/summarize_all.py
+```
 
 ## Notes
 

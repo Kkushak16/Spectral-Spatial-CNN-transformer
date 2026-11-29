@@ -167,6 +167,8 @@ CNN-Transformer on the official test split (119,825 patches, 19 classes). Values
 | RGB+NIR (adds B08) | 4 | 3 | 0.672 ± 0.005 | 0.839 ± 0.006 | 0.605 ± 0.008 | 0.738 ± 0.006 |
 | Learned gate, k = 4 | 4 | 3 | 0.673 ± 0.013 | 0.839 ± 0.009 | 0.599 ± 0.011 | 0.736 ± 0.012 |
 | Gate k = 4 + physics head | 4 | 1 | 0.665 | 0.830 | 0.581 | 0.729 |
+| Gate k = 4 + control head | 4 | 1 | 0.666 | 0.831 | 0.587 | 0.730 |
+| Gate k = 4 + consistency loss | 4 | 1 | 0.678 | 0.842 | 0.603 | 0.743 |
 | Learned gate, k = 6 | 6 | 3 | 0.672 ± 0.004 | 0.837 ± 0.009 | 0.590 ± 0.015 | 0.735 ± 0.009 |
 | Gate's seed-0 bands (B01, B04, B05, B8A, B11, B12), trained from scratch | 6 | 3 | 0.677 ± 0.009 | 0.837 ± 0.005 | 0.600 ± 0.010 | 0.739 ± 0.007 |
 | All 12 bands | 12 | 3 | 0.685 ± 0.012 | 0.846 ± 0.007 | 0.619 ± 0.014 | 0.746 ± 0.009 |
@@ -179,7 +181,7 @@ Bands chosen by the learned gate in each seed:
 | k = 4 | B04, B8A, B11, B12 | B02, B05, B8A, B11 | B03, B05, B08, B11 | 0.27 |
 | k = 6 | B01, B04, B05, B8A, B11, B12 | B02, B04, B05, B08, B11, B12 | B01, B03, B04, B06, B08, B11 | 0.39 |
 
-Every multispectral input beats RGB, and 12 bands score highest. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. With one seed each so far, the physics auxiliary head scores the same as a control head of equal size, and both chose the same bands as each other, so the head has not yet shown an effect on selection. Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
+Every multispectral input beats RGB, and 12 bands score highest. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. With one seed each so far, the physics auxiliary head scores the same as a control head of equal size, and both chose the same bands as each other, so the head has not yet shown an effect on selection; at k = 4 the two heads also score the same (0.665 and 0.666). The consistency loss at k = 4 scored 0.678 and chose B04, B8A, B11 and B12, the same bands as gate seed 0 without it (0.684). Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
 
 Averaging the three seeds' predictions (`scripts/ben_postprocess.py`) raises test macro mAP to 0.710 for 12 bands, 0.700 for the fixed 6 bands, 0.693 for RGB+NIR and 0.669 for RGB.
 

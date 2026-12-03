@@ -1,0 +1,5 @@
+inherit: ../base.yaml
+name: B5_cnn_12band_indices
+# B3 plus five normalised-difference index channels computed from the raw bands (17 inputs).
+dataset: {indices: [NDVI, NDMI, NDWI, NBR, NDRE]}
+model: {name: small_resnet}

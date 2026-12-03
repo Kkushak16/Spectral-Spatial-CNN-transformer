@@ -61,6 +61,11 @@ def radiometric_view(x_raw: torch.Tensor, gain_sigma: float = 0.03, band_jitter:
 
 
 # ---------------------------------------------------------------------------------------------------
+# B5 index channels: standard normalised differences (numerator band, subtracted band)
+INDEX_PAIRS = {"NDVI": ("B08", "B04"), "NDMI": ("B08", "B11"), "NDWI": ("B03", "B08"),
+               "NBR": ("B08", "B12"), "NDRE": ("B8A", "B05")}
+
+
 @dataclass
 class EuroSATSplit:
     """Holds one split of EuroSAT in RAM (uint16, selected bands in requested order)."""
@@ -71,6 +76,8 @@ class EuroSATSplit:
     bands: object = "all12"
     label_set: str = "multiclass"
     with_index_targets: bool = False
+    aux_targets: str = "physics"   # physics (NDVI/NDMI) | control (non-physical band ratios)
+    extra_indices: tuple = ()      # B5: names from INDEX_PAIRS appended as extra input channels
     full_bands_for_targets: bool = True
     _cache_arr: np.ndarray | None = field(default=None, repr=False)
 
@@ -85,10 +92,20 @@ class EuroSATSplit:
         self.std = torch.tensor([self.norm["std_file_order"][i] for i in self.file_idx]).view(1, -1, 1, 1).float()
         self.classes = sorted(self.df["class"].unique())
         if self.with_index_targets:
-            t = pd.read_csv(root / "data/processed/eurosat_index_targets.csv").set_index("idx")
-            cols = ["ndvi_mean", "ndvi_std", "ndmi_mean", "ndmi_std"]
-            mu = np.array(self.norm["index_target_mean"]); sd = np.array(self.norm["index_target_std"])
-            self.targets = ((t.loc[self.df["idx"], cols].values - mu) / sd).astype(np.float32)
+            if self.aux_targets == "physics":
+                t = pd.read_csv(root / "data/processed/eurosat_index_targets.csv").set_index("idx")
+                cols = ["ndvi_mean", "ndvi_std", "ndmi_mean", "ndmi_std"]
+                mu = np.array(self.norm["index_target_mean"]); sd = np.array(self.norm["index_target_std"])
+                vals = t.loc[self.df["idx"], cols].values
+            elif self.aux_targets == "control":
+                t = pd.read_csv(root / "data/processed/eurosat_control_targets.csv").set_index("idx")
+                vals = t.loc[self.df["idx"], ["c1_mean", "c1_std", "c2_mean", "c2_std"]].values
+                fit = vals[(self.df["split"] == "train").values]  # z-score on this split's training part
+                mu, sd = np.nanmean(fit, 0), np.nanstd(fit, 0)
+                vals = np.where(np.isnan(vals), mu, vals)
+            else:
+                raise ValueError(f"unknown aux_targets {self.aux_targets!r}")
+            self.targets = ((vals - mu) / sd).astype(np.float32)
 
     # labels ---------------------------------------------------------------------------------------
     def labels(self, rows: pd.DataFrame) -> np.ndarray:
@@ -117,7 +134,9 @@ class EuroSATSplit:
         sel = self._cache_arr[cache_idx[order]]
         x[order] = sel[:, self.file_idx]
         t = self.targets[rows_i] if self.with_index_targets else None
-        return ArraySet(x, self.labels(rows), rows["path"].values, t, self.mean, self.std)
+        pairs = [(self.band_names.index(INDEX_PAIRS[n][0]), self.band_names.index(INDEX_PAIRS[n][1]))
+                 for n in self.extra_indices]
+        return ArraySet(x, self.labels(rows), rows["path"].values, t, self.mean, self.std, pairs)
 
 
 @dataclass
@@ -128,12 +147,18 @@ class ArraySet:
     targets: np.ndarray | None
     mean: torch.Tensor
     std: torch.Tensor
+    index_pairs: list = field(default_factory=list)  # (a, b) band positions; adds (a - b) / (a + b) channels
 
     def __len__(self):
         return len(self.y)
 
     def normalise(self, x_raw: torch.Tensor) -> torch.Tensor:
-        return (x_raw - self.mean) / self.std
+        x = (x_raw - self.mean) / self.std
+        if not self.index_pairs:
+            return x
+        # normalised differences from the (possibly perturbed) raw DN; already bounded to [-1, 1]
+        nd = [(x_raw[:, a] - x_raw[:, b]) / (x_raw[:, a] + x_raw[:, b]).clamp_min(1e-6) for a, b in self.index_pairs]
+        return torch.cat([x, torch.stack(nd, 1).clamp(-1, 1)], 1)
 
     def batches(self, batch_size: int, shuffle: bool = False, augment: bool = False, views: int = 1,
                 seed: int = 0, view_kwargs: dict | None = None):

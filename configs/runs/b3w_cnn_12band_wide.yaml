@@ -1,0 +1,4 @@
+inherit: ../base.yaml
+name: B3w_cnn_12band_wide
+# Parameter-matched control for B8 v2: B3 widened to 1.597 M parameters (B8 v2 has 1.589 M).
+model: {name: small_resnet, widths: [36, 72, 146, 292]}

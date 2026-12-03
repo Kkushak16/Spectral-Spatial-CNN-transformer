@@ -1,0 +1,5 @@
+inherit: ../base.yaml
+name: S6_gate_physics_k4_12band
+# S5 gate k=4 recipe (B8 v2 backbone, topk_st gate frozen at 70 % of epochs) plus a physics head (NDVI/NDMI), weight 0.1 as on BigEarthNet.
+model: {name: cnn_transformer, embed_dim: 128, heads: 4, depth: 2, token_stage: 2, gate: topk_st, k: 4, gate_freeze_at: 0.7}
+loss: {lambda_index: 0.1, aux: physics}

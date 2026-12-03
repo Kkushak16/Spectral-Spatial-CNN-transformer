@@ -74,10 +74,11 @@ def train(cfg: dict) -> dict:
     use_index = lc.get("lambda_index", 0) > 0
     use_cons = lc.get("lambda_consistency", 0) > 0
     ds = EuroSATSplit(split_csv=d["split"], norm_yaml=d["norm"], bands=d["bands"], label_set=d["label_set"],
-                      with_index_targets=use_index)
+                      with_index_targets=use_index, aux_targets=lc.get("aux", "physics"),
+                      extra_indices=tuple(d.get("indices", ())))
     lowdata = None if d.get("train_fraction", 1.0) >= 1 else int(round(d["train_fraction"] * 100))
     tr, va = ds.load("train", lowdata), ds.load("val")
-    in_ch = len(ds.band_names)
+    in_ch = len(ds.band_names) + len(ds.extra_indices)
     ncls = 10 if d["label_set"] == "multiclass" else 2
     model = build_model(m, in_ch, ncls)
     aux = IndexHead(getattr(model, "encoder", model).out_dim if hasattr(getattr(model, "encoder", model), "out_dim")
@@ -184,7 +185,7 @@ def train(cfg: dict) -> dict:
             xb = next(iter(va.batches(64)))["x"]
             res["k_channel_logit_gap"] = float((model(xb) - cost_model.from_full(xb)).abs().max())
         res["gate_frozen_epoch"] = freeze_ep
-    res["cost"] = cost_report(cost_model, len(res.get("selected_bands", ds.band_names)))
+    res["cost"] = cost_report(cost_model, len(res["selected_bands"]) if "selected_bands" in res else in_ch)
     res["cost"]["params_train_incl_aux"] = sum(p.numel() for p in params)
     save_json(res, run_dir / "metrics.json")
 

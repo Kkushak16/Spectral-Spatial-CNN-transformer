@@ -7,6 +7,10 @@ EuroSAT,eurosat_grouped_s0,1.0,S5_gate_k3_12band,"S5 learned gate, k=3",gate k=3
 EuroSAT,eurosat_grouped_s0,1.0,S5_gate_k4_12band,"S5 learned gate, k=4",gate k=4,test_acc,3,0.967284,0.004249,0.962407,0.970185,3,-0.014321,0.005397,-0.015123,0,False,3,-0.001605,0.002263,-0.002198,1,True
 EuroSAT,eurosat_grouped_s0,1.0,S5_gate_k6_12band,"S5 learned gate, k=6",gate k=6,test_acc,3,0.975247,0.00224,0.973519,0.977778,3,-0.006358,0.002194,-0.00716,0,False,3,0.006358,0.00293,0.005765,3,False
 EuroSAT,eurosat_grouped_s0,1.0,B3_cnn_12band,Compact CNN (B3),12,test_acc,5,0.982407,0.001829,0.979444,0.984444,,,,,,,5,0.012926,0.002923,0.012926,5,False
+EuroSAT,eurosat_grouped_s0,1.0,B3w_cnn_12band_wide,B3w_cnn_12band_wide,12,test_acc,1,0.981481,,0.981481,0.981481,1,-0.000926,,-0.000926,0,,1,0.015,,0.012,1,
+EuroSAT,eurosat_grouped_s0,1.0,B5_cnn_12band_indices,B5_cnn_12band_indices,12,test_acc,1,0.982407,,0.982407,0.982407,1,0.0,,0.0,0,,1,0.015926,,0.012926,1,
+EuroSAT,eurosat_grouped_s0,1.0,B6_cnn_se_12band,CNN + SE (B6),12,test_acc,3,0.98037,0.001879,0.978704,0.982407,3,-0.001235,0.002634,-0.002037,1,True,3,0.011481,0.003889,0.010889,3,False
+EuroSAT,eurosat_grouped_s0,1.0,B7_cnn_inputse_12band,CNN + input SE (B7),12,test_acc,3,0.981667,0.001446,0.980741,0.983333,3,6.2e-05,0.001414,-0.000741,2,True,3,0.012778,0.002887,0.012185,3,False
 EuroSAT,eurosat_grouped_s0,1.0,B8_cnntr_12band_v2,CNN-Transformer (B8),12,test_acc,5,0.980444,0.000803,0.979259,0.981481,5,-0.001963,0.002248,-0.001963,1,True,5,0.010963,0.00252,0.010963,5,False
 EuroSAT,eurosat_grouped_s0,0.5,B2_cnn_rgb,Compact CNN (B2),RGB,test_acc,3,0.955,0.004494,0.95,0.958704,3,-0.021667,0.004525,-0.021667,0,False,,,,,,
 EuroSAT,eurosat_grouped_s0,0.5,B3_cnn_12band,Compact CNN (B3),12,test_acc,3,0.976667,0.001767,0.974815,0.978333,,,,,,,3,0.021667,0.004525,0.021667,3,False

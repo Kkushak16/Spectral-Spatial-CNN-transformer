@@ -214,7 +214,15 @@ Twelve bands beat RGB in every seed on all three splits, by 1.0 to 1.9 points. T
 | 50 % | 0.955 ± 0.005 | 0.977 ± 0.002 | +2.2 points |
 | 100 % | 0.969 ± 0.002 | 0.982 ± 0.002 | +1.3 points |
 
- As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
+Band attention does not help either. With squeeze-and-excitation (SE) blocks added inside the 12-band CNN, or a single SE layer re-weighting the input bands, accuracy stays within one standard deviation of the plain 12-band CNN (grouped split, 3 seeds):
+
+| Model | Params | Test accuracy | Difference from 12-band CNN |
+|---|---|---|---|
+| Compact CNN, 12 bands (5 seeds) | 1.23 M | 0.982 ± 0.002 | — |
+| CNN + SE blocks (B6) | 1.28 M | 0.980 ± 0.002 | −0.12 ± 0.26 points |
+| CNN + input-band SE (B7) | 1.23 M | 0.982 ± 0.001 | +0.01 ± 0.14 points |
+
+As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 
 All aggregated results, including per-seed differences against RGB and 12 bands, are in `results/summary_all.md` and `results/summary_all.csv`. Rebuild them with:
 

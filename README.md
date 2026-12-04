@@ -235,7 +235,7 @@ Auxiliary losses on the k = 4 gate (CNN-Transformer, grouped split, 3 seeds):
 | + control head (predicts non-physical band ratios) | 0.968 ± 0.001 |
 | + radiometric consistency loss | 0.971 ± 0.001 |
 
-The physics head scores no better than the control head of the same size, so on EuroSAT it brings no benefit from physics. The consistency loss gives the highest mean and the smallest spread, but the gain over the gate alone (+0.35 points) is within seed noise. No gate variant reaches RGB+12-band accuracy.
+The physics head scores no better than the control head of the same size, so on EuroSAT it brings no benefit from physics. The consistency loss gives the highest mean and the smallest spread, but the gain over the gate alone (+0.35 points) is within seed noise. With 4 bands, every gate variant stays about 1 point below the 12-band CNN (0.982).
 
 As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 

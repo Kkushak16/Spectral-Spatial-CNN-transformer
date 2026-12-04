@@ -221,6 +221,21 @@ Band attention does not help either. With squeeze-and-excitation (SE) blocks add
 | Compact CNN, 12 bands (5 seeds) | 1.23 M | 0.982 ± 0.002 | — |
 | CNN + SE blocks (B6) | 1.28 M | 0.980 ± 0.002 | −0.12 ± 0.26 points |
 | CNN + input-band SE (B7) | 1.23 M | 0.982 ± 0.001 | +0.01 ± 0.14 points |
+| Wider CNN, matched to the CNN-Transformer's size (B3w) | 1.60 M | 0.983 ± 0.002 | +0.12 ± 0.37 points |
+| CNN + NDVI, NDMI, NDWI, NBR, NDRE input channels (B5) | 1.23 M | 0.981 ± 0.002 | −0.02 ± 0.02 points |
+
+Extra width and hand-made spectral indices also add nothing: the 12-band CNN already learns what those indices encode.
+
+Auxiliary losses on the k = 4 gate (CNN-Transformer, grouped split, 3 seeds):
+
+| Gate k = 4 variant | Test accuracy |
+|---|---|
+| Gate only | 0.967 ± 0.004 |
+| + physics head (predicts NDVI/NDMI statistics) | 0.966 ± 0.006 |
+| + control head (predicts non-physical band ratios) | 0.968 ± 0.001 |
+| + radiometric consistency loss | 0.971 ± 0.001 |
+
+The physics head scores no better than the control head of the same size, so on EuroSAT it brings no benefit from physics. The consistency loss gives the highest mean and the smallest spread, but the gain over the gate alone (+0.35 points) is within seed noise. No gate variant reaches RGB+12-band accuracy.
 
 As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 

@@ -1,6 +1,6 @@
 # AgriSpec-XAI — summary of all finished runs
 
-Generated 2026-12-04 07:54 by `scripts/summarize_all.py` from 68 EuroSAT and 26 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
+Generated 2026-12-04 18:57 by `scripts/summarize_all.py` from 81 EuroSAT and 26 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
 
 Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); BigEarthNet values are test-set scores ×100 (119,825 patches, official split). "1 seed" means no spread is available — not a claim.
 
@@ -23,10 +23,13 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | Compact CNN (B2) | RGB | 5 | 96.95 ± 0.19 | 96.65–97.13 | ref | -1.29 ± 0.29 (n=5, 0/5 up); no overlap |
 | S5 learned gate, k=3 | gate k=3 | 3 | 96.72 ± 0.10 | 96.65–96.83 | -0.17 ± 0.34 (n=3, 1/3 up); ranges overlap | -1.44 ± 0.17 (n=3, 0/3 up); no overlap |
 | S5 learned gate, k=4 | gate k=4 | 3 | 96.73 ± 0.42 | 96.24–97.02 | -0.16 ± 0.23 (n=3, 1/3 up); ranges overlap | -1.43 ± 0.54 (n=3, 0/3 up); no overlap |
+| S6 gate + physics head, k=4 | gate k=4 | 3 | 96.59 ± 0.62 | 95.87–97.00 | -0.30 ± 0.42 (n=3, 0/3 up); ranges overlap | -1.57 ± 0.73 (n=3, 0/3 up); no overlap |
+| S6c gate + control head, k=4 | gate k=4 | 3 | 96.84 ± 0.11 | 96.76–96.96 | -0.05 ± 0.28 (n=3, 2/3 up); ranges overlap | -1.32 ± 0.13 (n=3, 0/3 up); no overlap |
+| S7 gate + consistency, k=4 | gate k=4 | 3 | 97.08 ± 0.14 | 97.00–97.24 | +0.19 ± 0.37 (n=3, 2/3 up); ranges overlap | -1.08 ± 0.19 (n=3, 0/3 up); no overlap |
 | S5 learned gate, k=6 | gate k=6 | 3 | 97.52 ± 0.22 | 97.35–97.78 | +0.64 ± 0.29 (n=3, 3/3 up); no overlap | -0.64 ± 0.22 (n=3, 0/3 up); no overlap |
 | Compact CNN (B3) | 12 | 5 | 98.24 ± 0.18 | 97.94–98.44 | +1.29 ± 0.29 (n=5, 5/5 up); no overlap | ref |
-| B3w_cnn_12band_wide | 12 | 1 | 98.15 (1 seed) | 98.15–98.15 | +1.50 (n=1, 1/1 up); overlap n/a (1 seed) | -0.09 (n=1, 0/1 up); overlap n/a (1 seed) |
-| B5_cnn_12band_indices | 12 | 1 | 98.24 (1 seed) | 98.24–98.24 | +1.59 (n=1, 1/1 up); overlap n/a (1 seed) | +0.00 (n=1, 0/1 up); overlap n/a (1 seed) |
+| B3w_cnn_12band_wide | 12 | 3 | 98.28 ± 0.19 | 98.15–98.50 | +1.40 ± 0.10 (n=3, 3/3 up); no overlap | +0.12 ± 0.37 (n=3, 1/3 up); ranges overlap |
+| B5_cnn_12band_indices | 12 | 3 | 98.14 ± 0.20 | 97.91–98.28 | +1.25 ± 0.42 (n=3, 3/3 up); no overlap | -0.02 ± 0.02 (n=3, 0/3 up); ranges overlap |
 | CNN + SE (B6) | 12 | 3 | 98.04 ± 0.19 | 97.87–98.24 | +1.15 ± 0.39 (n=3, 3/3 up); no overlap | -0.12 ± 0.26 (n=3, 1/3 up); ranges overlap |
 | CNN + input SE (B7) | 12 | 3 | 98.17 ± 0.14 | 98.07–98.33 | +1.28 ± 0.29 (n=3, 3/3 up); no overlap | +0.01 ± 0.14 (n=3, 2/3 up); ranges overlap |
 | CNN-Transformer (B8) | 12 | 5 | 98.04 ± 0.08 | 97.93–98.15 | +1.10 ± 0.25 (n=5, 5/5 up); no overlap | -0.20 ± 0.22 (n=5, 1/5 up); ranges overlap |
@@ -88,14 +91,17 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | eurosat_geo_s0 | 1 | CNN-Transformer (B8) | 12 | 3 (0 1 2) | 93.79 ± 1.07 | 93.36 ± 1.12 | 95.75 ± 0.29 | 96.46 ± 0.43 | 1.59 | 76.5 |
 | eurosat_grouped_s0 | 1 | Compact CNN (B2) | RGB | 5 (0 1 2 3 4) | 96.95 ± 0.19 | 96.86 ± 0.19 | 96.18 ± 0.36 | 96.60 ± 0.18 | 1.23 | 64.2 |
 | eurosat_grouped_s0 | 1 | Compact CNN (B3) | 12 | 5 (0 1 2 3 4) | 98.24 ± 0.18 | 98.18 ± 0.17 | 98.29 ± 0.22 | 98.13 ± 0.19 | 1.23 | 66.8 |
-| eurosat_grouped_s0 | 1 | B3w_cnn_12band_wide | 12 | 1 (0) | 98.15 (1 seed) | 98.09 (1 seed) | 97.83 (1 seed) | 98.15 (1 seed) | 1.60 | 85.0 |
-| eurosat_grouped_s0 | 1 | B5_cnn_12band_indices | 12 | 1 (0) | 98.24 (1 seed) | 98.19 (1 seed) | 98.06 (1 seed) | 98.37 (1 seed) | 1.23 | 68.3 |
+| eurosat_grouped_s0 | 1 | B3w_cnn_12band_wide | 12 | 3 (0 1 2) | 98.28 ± 0.19 | 98.24 ± 0.18 | 98.04 ± 0.36 | 98.32 ± 0.27 | 1.60 | 85.0 |
+| eurosat_grouped_s0 | 1 | B5_cnn_12band_indices | 12 | 3 (0 1 2) | 98.14 ± 0.20 | 98.08 ± 0.20 | 97.98 ± 0.09 | 98.15 ± 0.19 | 1.23 | 68.3 |
 | eurosat_grouped_s0 | 1 | CNN + SE (B6) | 12 | 3 (0 1 2) | 98.04 ± 0.19 | 97.97 ± 0.20 | 97.84 ± 0.18 | 98.02 ± 0.08 | 1.28 | 66.9 |
 | eurosat_grouped_s0 | 1 | CNN + input SE (B7) | 12 | 3 (0 1 2) | 98.17 ± 0.14 | 98.11 ± 0.16 | 98.15 ± 0.09 | 98.01 ± 0.19 | 1.23 | 66.9 |
 | eurosat_grouped_s0 | 1 | CNN-Transformer (B8) | 12 | 5 (0 1 2 3 4) | 98.04 ± 0.08 | 97.97 ± 0.09 | 97.86 ± 0.17 | 97.98 ± 0.19 | 1.59 | 76.5 |
 | eurosat_grouped_s0 | 1 | S5 learned gate, k=3 | gate k=3 | 3 (0 1 2) | 96.72 ± 0.10 | 96.62 ± 0.11 | 96.00 ± 0.21 | 96.25 ± 0.12 | 1.59 | 73.9 |
 | eurosat_grouped_s0 | 1 | S5 learned gate, k=4 | gate k=4 | 3 (0 1 2) | 96.73 ± 0.42 | 96.61 ± 0.44 | 96.11 ± 0.93 | 96.64 ± 0.50 | 1.59 | 74.2 |
 | eurosat_grouped_s0 | 1 | S5 learned gate, k=6 | gate k=6 | 3 (0 1 2) | 97.52 ± 0.22 | 97.44 ± 0.23 | 97.21 ± 0.27 | 97.42 ± 0.19 | 1.59 | 74.8 |
+| eurosat_grouped_s0 | 1 | S6 gate + physics head, k=4 | gate k=4 | 3 (0 1 2) | 96.59 ± 0.62 | 96.46 ± 0.64 | 95.62 ± 1.15 | 96.14 ± 0.40 | 1.59 | 74.2 |
+| eurosat_grouped_s0 | 1 | S6c gate + control head, k=4 | gate k=4 | 3 (0 1 2) | 96.84 ± 0.11 | 96.74 ± 0.11 | 96.23 ± 0.23 | 96.21 ± 0.73 | 1.59 | 74.2 |
+| eurosat_grouped_s0 | 1 | S7 gate + consistency, k=4 | gate k=4 | 3 (0 1 2) | 97.08 ± 0.14 | 96.98 ± 0.11 | 96.51 ± 0.39 | 96.67 ± 0.29 | 1.59 | 74.2 |
 | eurosat_grouped_s0 | 0.5 | Compact CNN (B2) | RGB | 3 (0 1 2) | 95.50 ± 0.45 | 95.36 ± 0.47 | 94.35 ± 0.55 | 95.22 ± 0.15 | 1.23 | 64.2 |
 | eurosat_grouped_s0 | 0.5 | Compact CNN (B3) | 12 | 3 (0 1 2) | 97.67 ± 0.18 | 97.61 ± 0.19 | 97.51 ± 0.17 | 97.47 ± 0.26 | 1.23 | 66.8 |
 | eurosat_grouped_s0 | 0.2 | Compact CNN (B2) | RGB | 3 (0 1 2) | 91.54 ± 0.82 | 91.27 ± 0.87 | 89.69 ± 1.02 | 91.37 ± 0.70 | 1.23 | 64.2 |
@@ -130,6 +136,9 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | EuroSAT | S5_gate_k3_12band | 3 | s0:B02,B05,B8A; s1:B03,B07,B09; s2:B03,B8A,B12 | 0.13 |
 | EuroSAT | S5_gate_k4_12band | 3 | s0:B02,B08,B8A,B12; s1:B04,B07,B09,B11; s2:B03,B04,B08,B12 | 0.16 |
 | EuroSAT | S5_gate_k6_12band | 3 | s0:B02,B07,B08,B8A,B09,B12; s1:B02,B05,B07,B08,B11,B12; s2:B03,B04,B8A,B09,B11,B12 | 0.34 |
+| EuroSAT | S6_gate_physics_k4_12band | 3 | s0:B02,B07,B8A,B12; s1:B04,B07,B09,B11; s2:B03,B04,B05,B8A | 0.14 |
+| EuroSAT | S6c_gate_control_k4_12band | 3 | s0:B02,B8A,B09,B12; s1:B04,B07,B11,B12; s2:B03,B04,B8A,B12 | 0.27 |
+| EuroSAT | S7_gate_cons_k4_12band | 3 | s0:B02,B8A,B09,B12; s1:B01,B04,B07,B12; s2:B03,B04,B8A,B12 | 0.27 |
 | BigEarthNet | S5_gate_k3_ben | 3 | s0:B04,B08,B12; s1:B02,B8A,B11; s2:B04,B06,B11 | 0.13 |
 | BigEarthNet | S5_gate_k4_ben | 3 | s0:B04,B8A,B11,B12; s1:B02,B05,B8A,B11; s2:B03,B05,B08,B11 | 0.27 |
 | BigEarthNet | S5_gate_k6_ben | 3 | s0:B01,B04,B05,B8A,B11,B12; s1:B02,B04,B05,B08,B11,B12; s2:B01,B03,B04,B06,B08,B11 | 0.39 |

@@ -1,0 +1,5 @@
+inherit: ../base.yaml
+name: S8_gate_full_k4_12band
+# Full model: S5 gate k=4 recipe + physics head (NDVI/NDMI, weight 0.1) + consistency loss (weight 1.0).
+model: {name: cnn_transformer, embed_dim: 128, heads: 4, depth: 2, token_stage: 2, gate: topk_st, k: 4, gate_freeze_at: 0.7}
+loss: {lambda_index: 0.1, aux: physics, lambda_consistency: 1.0}

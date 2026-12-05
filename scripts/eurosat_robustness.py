@@ -66,6 +66,8 @@ def main():
             d = cfg["dataset"]
             ds = EuroSATSplit(split_csv=d["split"], norm_yaml=d["norm"], bands=d["bands"], label_set=d["label_set"])
             model = build_model(cfg["model"], len(ds.band_names), 10)
+            if getattr(model, "gate", None) is not None:
+                model.gate.freeze()  # creates the frozen_mask buffer; its saved value is loaded below
             model.load_state_dict(torch.load(rd / "best.pt", map_location="cpu")["model"])
             model.eval()
             te = ds.load("test")
@@ -79,7 +81,7 @@ def main():
     out = pd.DataFrame({c: [f"{m:+.2f} ± {s:.2f}" if c != "clean" else f"{m:.2f} ± {s:.2f}"
                             for m, s in zip(agg[(c, "mean")], agg[(c, "std")])] for c in cols}, index=agg.index)
     out.insert(0, "seeds", r.groupby("model", sort=False).size())
-    (PROJECT_ROOT / "results/robustness_eurosat.md").write_text(out.to_markdown())
+    (PROJECT_ROOT / "results/robustness_eurosat.md").write_text(out.to_markdown(), encoding="utf-8")
     print(out.to_string())
 
 

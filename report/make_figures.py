@@ -97,3 +97,34 @@ ax.set_ylim(90, 100); ax.set_ylabel("Test accuracy (%)"); ax.grid(axis="y", colo
 ax.legend(frameon=False, ncol=3, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 1.12))
 fig.tight_layout(); fig.savefig(OUT / "fig_splits.png"); plt.close(fig)
 print("figures written to", OUT)
+
+
+# Figure 5: band explanations on EuroSAT (B3 CNN, 5 seeds): IG share and occlusion drop, and deletion curves
+import json
+import numpy as np
+xb = Path("results/xai/xai_bands_B3.json")
+if xb.exists():
+    r = json.load(open(xb))
+    bands = r["seeds"][0]["bands"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(9.6, 3.4), dpi=200, gridspec_kw={"width_ratios": [1.5, 1]})
+    x = np.arange(len(bands)); w = 0.4
+    ig = np.array([[s["ig_abs_importance"][b] for b in bands] for s in r["seeds"]])
+    ig = ig / ig.sum(1, keepdims=True) * 100
+    oc = np.array([[s["occlusion_drop"][b] for b in bands] for s in r["seeds"]]) * 100
+    a1.bar(x - w / 2, ig.mean(0), w, yerr=ig.std(0, ddof=1), color=MS_C, capsize=2, label="IG share of attribution (%)")
+    a1b = a1.twinx(); a1b.spines["top"].set_visible(False)
+    a1b.bar(x + w / 2, oc.mean(0), w, yerr=oc.std(0, ddof=1), color=GATE_C, capsize=2, label="Accuracy drop when band removed (points)")
+    a1.set_xticks(x, bands, rotation=45); a1.set_ylabel("IG share (%)", color=MS_C); a1b.set_ylabel("Occlusion drop (points)", color=GATE_C)
+    a1.set_title("Per-band importance, 12-band CNN (5 seeds)", fontsize=10)
+    h1, l1 = a1.get_legend_handles_labels(); h2, l2 = a1b.get_legend_handles_labels()
+    a1.legend(h1 + h2, l1 + l2, fontsize=7, frameon=False, loc="upper center")
+    k = np.arange(len(bands) + 1)
+    for key, lab, col in [("deletion_ig", "IG order, most important first", MS_C),
+                          ("deletion_random", "Random order", RGB_C),
+                          ("deletion_ig_least_first", "IG order, least important first", OTHER_C)]:
+        c = np.array([s[key] for s in r["seeds"]]) * 100
+        a2.plot(k, c.mean(0), marker="o", ms=3, lw=2, color=col, label=lab)
+        a2.fill_between(k, c.mean(0) - c.std(0, ddof=1), c.mean(0) + c.std(0, ddof=1), color=col, alpha=0.2)
+    a2.set_xlabel("Bands removed"); a2.set_ylabel("Test accuracy (%)"); a2.set_title("Deletion test", fontsize=10)
+    a2.legend(fontsize=7, frameon=False); a2.grid(color=GRID, lw=0.6)
+    fig.tight_layout(); fig.savefig(OUT / "fig_xai_bands.png"); plt.close(fig)

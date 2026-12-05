@@ -202,7 +202,7 @@ def main():
                                                       reverse=True)[:4])})
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "xai_summary.csv", index=False)
-    (OUT / "xai_summary.md").write_text(df.round(4).to_markdown(index=False))
+    (OUT / "xai_summary.md").write_text(df.round(4).to_markdown(index=False), encoding="utf-8")
     print(df.round(4).to_string(index=False))
 
 

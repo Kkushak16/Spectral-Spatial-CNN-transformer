@@ -239,6 +239,36 @@ The physics head scores no better than the control head of the same size, so on 
 
 As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 
+### Robustness to radiometric shifts (EuroSAT, grouped split)
+
+Change in test accuracy (points) when the raw test images are scaled or given correlated noise before normalisation (`scripts/eurosat_robustness.py`):
+
+| Model | Seeds | Gain × 0.9 | Gain × 1.1 | Noise 3 % |
+|---|---|---|---|---|
+| Compact CNN, RGB | 5 | −2.16 ± 0.49 | −1.30 ± 0.39 | −17.93 ± 1.39 |
+| Compact CNN, 12 bands | 5 | −1.30 ± 0.22 | −1.41 ± 0.26 | −0.05 ± 0.10 |
+| Gate k = 4 | 3 | −1.75 ± 1.29 | −1.23 ± 0.49 | −0.44 ± 0.76 |
+| Gate k = 4 + consistency loss | 3 | −0.81 ± 0.44 | −0.55 ± 0.07 | −0.27 ± 0.15 |
+
+The consistency loss halves the loss under gain shifts. Infrared bands make every model almost immune to pixel noise, which costs the RGB model 18 points.
+
+### Band explanations (EuroSAT, grouped split)
+
+Integrated Gradients (IG) and band occlusion on the 12-band models, 5 seeds each (`scripts/xai_bands.py`, output in `results/xai/`). The deletion test removes bands one by one from each test patch and reports the area under the accuracy curve (lower = the ranking found the bands the model uses).
+
+| Measure | 12-band CNN | 12-band CNN-Transformer |
+|---|---|---|
+| Deletion AUC, IG order / random / reverse IG order | 0.16 / 0.40 / 0.63 | 0.18 / 0.41 / 0.66 |
+| Spearman ρ between IG and occlusion rankings | 0.76 ± 0.16 | 0.84 ± 0.07 |
+| Jaccard overlap of the top-4 IG bands across seeds | 0.56 | 0.63 |
+| Top bands (IG) | B02, B04, B12, B03 | B02, B12, B04, B03 |
+
+<p align="center">
+  <img src="report/figures/fig_xai_bands.png" alt="Per-band IG share and occlusion drop, and deletion curves, for the 12-band CNN" width="900">
+</p>
+
+The attributions are faithful and, unlike the gate's selections (Jaccard 0.13–0.34), stable across seeds. Blue, red and SWIR 2 matter most; the water-vapour band B09 matters least. Removing even one band at test time costs 4–47 points, so the 12-band models have no redundancy against a missing band.
+
 All aggregated results, including per-seed differences against RGB and 12 bands, are in `results/summary_all.md` and `results/summary_all.csv`. Rebuild them with:
 
 ```powershell

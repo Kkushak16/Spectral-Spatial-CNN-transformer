@@ -125,7 +125,8 @@ c.push(new Paragraph({ children: [new PageBreak()] }));
 c.push(H1("Abstract"));
 c.push(P("Sentinel-2 records 13 spectral bands, yet most deep-learning work on patch-level land-cover classification either uses only the three visible bands or feeds all bands to a large network. We ask whether a compact CNN–Transformer with a learned, static, sparse band gate can keep accuracy with far fewer bands, whether physics-based supervision (NDVI and NDMI distillation) and a radiometric consistency loss make the selection better or more stable, and whether the selected bands are faithful and reproducible. We evaluate on EuroSAT (27,000 patches, 10 classes) and BigEarthNet v2.0 / reBEN (480,038 patches, 19 multi-label classes, official geographic split) with at least three seeds per configuration."));
 c.push(P("Before modelling, we found that the EuroSAT multispectral files store band B8A last rather than in wavelength order, and that 59 % of EuroSAT patches have another patch within 1 km, so a random split leaks spatial information. We therefore report results on a grouped (leakage-safe) split as primary, plus random and geographic splits. With the same compact CNN, 12 bands beat RGB on every split and every seed: +1.29 ± 0.29 accuracy points on the grouped split (5 seeds), +1.85 ± 0.44 on the geographic split, and +6.67 ± 1.03 when only 10 % of the training labels are used. On BigEarthNet, 12 bands raise test macro mAP from 64.79 ± 0.81 to 68.49 ± 1.22. Any 4–6-band input that contains near- or short-wave-infrared bands recovers most of this gain. The learned gate, however, does not beat a hand-picked RGB+NIR input at k = 4 (67.30 ± 1.33 vs 67.23 ± 0.45 macro mAP), and its selected bands change from seed to seed (mean Jaccard overlap 0.13–0.39, below the pre-registered 0.5). The CNN–Transformer matches but does not beat a CNN of the same family on EuroSAT."));
-c.push(PENDING("Single-seed BigEarthNet runs show no benefit of the physics head over a matched control head (66.48 vs 66.57 macro mAP at k = 4). The final abstract sentences on H3 (physics head), H4 (consistency), H5 (faithfulness of explanations), H6 (accuracy–cost trade-off of the full model) and H7 (parameter-matched Transformer test) will be written when the multi-seed EuroSAT runs (expected 4 Dec 2026) and the remaining BigEarthNet runs (expected week of 7 Dec 2026) are complete."));
+c.push(P("A CNN widened to the same parameter count as the CNN–Transformer is as accurate (98.28 ± 0.19 vs 98.04 ± 0.08 on the EuroSAT grouped split), so attention adds no accuracy at equal size. Neither do squeeze-and-excitation attention, extra width or hand-made index channels on top of the 12-band CNN. On EuroSAT (3 seeds, k = 4), an NDVI/NDMI auxiliary head is no better than a control head of the same size that predicts non-physical band ratios (96.59 ± 0.62 vs 96.84 ± 0.11), and the consistency loss gives the highest gated accuracy (97.08 ± 0.14 vs 96.73 ± 0.42 for the gate alone), a gain within seed noise."));
+c.push(PENDING("Sentences on the multi-seed BigEarthNet physics, control and consistency runs, the faithfulness of band explanations (H5) and the fixed-subset baselines on EuroSAT will be added when those runs finish (expected 7–8 Dec 2026)."));
 c.push(P("**Keywords:** Sentinel-2, band selection, multispectral classification, CNN–Transformer, physics-guided learning, EuroSAT, BigEarthNet, spatial leakage, explainability."));
 
 // 1 Introduction
@@ -151,7 +152,7 @@ c.push(P("The contributions below are stated at the level the evidence currently
 c.push(N("**Data-integrity findings for EuroSAT.** We show empirically that the EuroSAT multispectral GeoTIFFs store the bands as B01–B08, B09, B10, B11, B12, B8A (B8A last), so a loader assuming wavelength order mislabels four bands. We also quantify spatial leakage: 527 overlapping patch pairs and 59 % of patches with a neighbour within 1 km. We release grouped (leakage-safe) and geographic (1° block) splits with nested 10/20/50 % low-data subsets."));
 c.push(N("**A model-matched, multi-seed, leakage-aware measurement of the value of extra bands.** The same compact CNN is trained on RGB and on 12 bands, across three EuroSAT splits, four training-set sizes and five seeds, and on the official BigEarthNet v2.0 split with three seeds. The 12-band gain is consistent and grows sharply as labels become scarce."));
 c.push(N("**A static sparse band gate with genuine k-channel deployment.** The gate learns one score per band and is exported as a network whose first layer has only k input channels, so unselected bands are never read; the exported model reproduces the gated model to within 3 × 10⁻⁶ in the logits."));
-c.push(N("**Tests of physics guidance and consistency with matched controls.** An NDVI/NDMI distillation head is compared with a control head of identical size that predicts non-physical band ratios, and a consistency loss uses physically plausible radiometric views that preserve inter-band ratios. (Multi-seed results pending.)"));
+c.push(N("**Tests of physics guidance and consistency with matched controls.** An NDVI/NDMI distillation head is compared with a control head of identical size that predicts non-physical band ratios, and a consistency loss uses physically plausible radiometric views that preserve inter-band ratios. On EuroSAT (3 seeds) the physics head brings no benefit over the control; the consistency loss gives a small gain that is not yet significant. (BigEarthNet multi-seed results pending.)"));
 c.push(N("**A stability analysis of learned band selection.** Across seeds the gate picks different band sets on both datasets (Jaccard 0.13–0.39). This negative result, together with near-tied gate scores, argues against reading a single learned band set as an explanation."));
 c.push(N("**A reproducible pipeline.** Every run stores its configuration, data-split and normalisation hashes, training history and metrics; all tables in this report are regenerated by one script from the stored runs."));
 c.push(H2("1.3 Report structure"));
@@ -317,15 +318,16 @@ c.push(P("On the grouped split, the CNN–Transformer (98.04 ± 0.08) is 0.20 ±
 c.push(table(["Model", "Params", "Test accuracy", "Macro-F1", "Agri F1"], [
   ["B3 Compact CNN, 12 bands", "1.23 M", "98.24 ± 0.18", "98.18 ± 0.17", "98.29 ± 0.22"],
   ["B8 CNN–Transformer, 12 bands", "1.59 M", "98.04 ± 0.08", "97.97 ± 0.09", "97.86 ± 0.17"],
-  ["B3w Compact CNN, widened (parameter-matched to B8)", "1.60 M", "pending", "pending", "pending"],
-  ["B6 CNN + SE on features", "1.28 M", "pending", "pending", "pending"],
-  ["B7 CNN + soft SE on input bands", "—", "pending", "pending", "pending"],
-  ["B5 CNN, 12 bands + 5 index channels", "—", "pending", "pending", "pending"],
-  ["B4 CNN, first conv from pretrained RGB weights", "—", "pending", "pending", "pending"],
-  ["B1 ResNet-50 pretrained, RGB, 224 px", "23.5 M", "pending", "pending", "pending"],
+  ["B3w Compact CNN, widened (parameter-matched to B8)", "1.60 M", "98.28 ± 0.19", "98.24 ± 0.18", "98.04 ± 0.36"],
+  ["B6 CNN + SE on features", "1.28 M", "98.04 ± 0.19", "97.97 ± 0.20", "97.84 ± 0.18"],
+  ["B7 CNN + soft SE on input bands", "1.23 M", "98.17 ± 0.14", "98.11 ± 0.16", "98.15 ± 0.09"],
+  ["B5 CNN, 12 bands + 5 index channels", "1.23 M", "98.14 ± 0.20", "98.08 ± 0.20", "97.98 ± 0.09"],
+  ["B4 CNN, first conv from pretrained RGB weights", "—", "not scheduled", "", ""],
+  ["B1 ResNet-50 pretrained, RGB, 224 px", "23.5 M", "not scheduled", "", ""],
 ], [3600, 1000, 1500, 1500, 1400]));
-c.push(caption("Table", "EuroSAT architecture baselines, grouped split, 3 seeds each (values in %)."));
-c.push(PENDING("B6 and B7 are training now (3 seeds each, done about 03:00 on 4 Dec 2026); B3w and B5 follow (done about 15:00 on 4 Dec 2026). The formal H7 test is B8 vs B3w. B1 and B4 need a GPU and are planned on Kaggle after the quota resets (from 5 Dec 2026)."));
+c.push(caption("Table", "EuroSAT architecture baselines, grouped split, 3 seeds each (B3 and B8: 5 seeds; values in %)."));
+c.push(P("**H7 is rejected.** The formal test compares the CNN–Transformer with a CNN widened to the same parameter count (B3w, 1.60 M). B3w scores 98.28 ± 0.19, 0.24 points _above_ B8, so the attention stage adds no accuracy at equal size. None of the other additions to the 12-band CNN helps either: squeeze-and-excitation on the feature channels (B6, −0.20), a soft re-weighting of the input bands (B7, −0.07), extra width (B3w, +0.04) and five hand-made index channels (B5, −0.10) all stay within one seed standard deviation of the plain 12-band CNN. The plain CNN already extracts what these additions are meant to supply; in particular it does not need NDVI-type indices to be given explicitly."));
+c.push(PENDING("B1 (pretrained ResNet-50, RGB, 224 px) and B4 (12-band CNN with first convolution from pretrained RGB weights) need a GPU on EuroSAT and are not yet scheduled; the BigEarthNet ResNet-50 baseline is queued on Kaggle (Section 6.9)."));
 
 c.push(H2("6.3 EuroSAT: learned band gate (H2, H6)"));
 c.push(table(["Configuration", "Bands read", "Seeds", "Test accuracy", "Macro-F1", "Agri F1", "MFLOPs", "Jaccard"], [
@@ -335,23 +337,25 @@ c.push(table(["Configuration", "Bands read", "Seeds", "Test accuracy", "Macro-F1
   ["S5 gate, k = 6", "6", "3", "97.52 ± 0.22", "97.44 ± 0.23", "97.21 ± 0.27", "74.8", "0.34"],
   ["B8 CNN–Transformer, 12 bands", "12", "5", "98.04 ± 0.08", "97.97 ± 0.09", "97.86 ± 0.17", "76.5", "—"],
   ["S5 gate, k = 8", "8", "3", "not scheduled", "", "", "", ""],
-  ["Random / RGB+NIR / mRMR / PCA subsets, k = 3, 4, 6", "3–6", "3", "not scheduled", "", "", "", ""],
+  ["Random / RGB+NIR / mRMR / PCA subsets, k = 4 and 6", "4, 6", "3", "running (CPU)", "", "", "", ""],
 ], [2400, 700, 600, 1300, 1300, 1300, 700, 700]));
 c.push(caption("Table", "EuroSAT gate results, grouped split (values in %). The gate uses the CNN–Transformer backbone, so B8 is its 12-band reference."));
 c.push(P("At k = 3 and k = 4, the gated CNN–Transformer is about 0.2 points _below_ the RGB CNN and 1.3 points below its own 12-band version. At k = 6 it recovers part of the gap (97.52 ± 0.22, 0.52 points below B8 and 0.64 above RGB in all 3 seeds). Against the pre-registered H6 margin of 1.0 point, k = 6 is within the margin and k = 4 is not; the formal H6 test uses the full model S8, which has not run yet."));
 c.push(P("Band reduction saves bands read, not computation: FLOPs fall only from 76.5 to 74–75 M because only the first convolution shrinks. The practical saving is in data volume (3–6 of 12 bands to read, store or downlink), not in arithmetic."));
-c.push(PENDING("The H2 test on EuroSAT needs fixed subsets of the same size (random draws, RGB+NIR, mRMR and PCA-ranked bands) trained under the same protocol. The subsets are prepared but these runs are not yet scheduled; they take about 6 CPU hours for k = 4 and k = 6 with 3 seeds."));
+c.push(PENDING("The H2 test on EuroSAT uses fixed subsets of the same size on the same CNN–Transformer backbone and protocol: RGB+NIR, mRMR, PCA-ranked and one random draw per seed at k = 4, and mRMR, PCA-ranked and random at k = 6 (21 runs, 3 seeds each). They started on the local CPU on 6 Dec 2026 and take about 1 hour each; k = 4 is expected by about 7 Dec 2026 and k = 6 by about 8 Dec 2026."));
 
 c.push(H2("6.4 EuroSAT: physics head, control head and consistency (H3, H4)"));
 c.push(table(["Configuration (k = 4)", "Seeds", "Test accuracy", "Macro-F1", "Agri F1", "Selected bands per seed", "Jaccard"], [
   ["S5 gate only", "3", "96.73 ± 0.42", "96.61 ± 0.44", "96.11 ± 0.93", "B02,B08,B8A,B12 / B04,B07,B09,B11 / B03,B04,B08,B12", "0.16"],
-  ["S6 gate + physics head", "3", "running", "", "", "", ""],
-  ["S6c gate + control head", "3", "running", "", "", "", ""],
-  ["S7 gate + consistency", "3", "running", "", "", "", ""],
+  ["S6 gate + physics head", "3", "96.59 ± 0.62", "96.46 ± 0.64", "95.62 ± 1.15", "B02,B07,B8A,B12 / B04,B07,B09,B11 / B03,B04,B05,B8A", "0.14"],
+  ["S6c gate + control head", "3", "96.84 ± 0.11", "96.74 ± 0.11", "96.23 ± 0.23", "B02,B8A,B09,B12 / B04,B07,B11,B12 / B03,B04,B8A,B12", "0.27"],
+  ["S7 gate + consistency", "3", "97.08 ± 0.14", "96.98 ± 0.11", "96.51 ± 0.39", "B02,B8A,B09,B12 / B01,B04,B07,B12 / B03,B04,B8A,B12", "0.27"],
   ["S8 gate + physics + consistency", "3", "not scheduled", "", "", "", ""],
 ], [2300, 600, 1200, 1100, 1000, 2400, 700]));
 c.push(caption("Table", "EuroSAT, grouped split. The H3 comparison is S6 vs S6c; H4 is S7 vs S5 on corrupted test sets and on the geographic split."));
-c.push(PENDING("S6, S6c and S7 at k = 4 (3 seeds each) are queued on the local CPU and expected by about 15:00 on 4 Dec 2026. Robustness of S7 vs S5 under gain shifts, correlated noise and band dropout on the EuroSAT test set, and on the geographic split, will be added afterwards."));
+c.push(P("**H3 is not supported on EuroSAT.** The physics head (96.59 ± 0.62) scores 0.25 points _below_ the control head of the same size (96.84 ± 0.11), and its agricultural F1 is also lower (95.62 vs 96.23). Predicting NDVI and NDMI statistics therefore gives the encoder nothing that predicting arbitrary band ratios does not. Neither head changes the selection much: the bands still differ from seed to seed (Jaccard 0.14 and 0.27)."));
+c.push(P("**H4 is open, with a weak positive sign.** The consistency loss gives the best gated result (97.08 ± 0.14), 0.35 points above the gate alone, higher in 2 of 3 seeds and with a third of the variance. The gain is smaller than the gate's seed standard deviation (0.42), so by the pre-registered rule it is not yet an improvement. S6c and S7 pick B12 in every seed and B04 in two of three."));
+c.push(PENDING("Robustness of S7 vs S5 under gain shifts, correlated noise and band dropout on the EuroSAT test set, and S7 on the geographic split, are still to be run; they decide the robustness part of H4."));
 
 c.push(H2("6.5 BigEarthNet: bands and learned selection (H1, H2)"));
 c.push(table(["Input", "Bands", "Seeds", "Macro mAP", "Micro mAP", "Macro F1", "Micro F1", "Δ vs RGB (paired)"], [
@@ -377,7 +381,7 @@ c.push(table(["Comparison (A − B)", "Seeds A/B", "Δ macro mAP", "95 % interva
   ["Gate k = 6 − Fixed 6", "3/3", "−0.57", "[−1.33, +0.10]", "4.9 %"],
 ], [2800, 1200, 1500, 2000, 1500]));
 c.push(caption("Table", "Scene-level bootstrap on BigEarthNet (1,000 resamples of the 100 test scenes, seed-averaged predictions). It measures test-sample uncertainty only."));
-c.push(PENDING("Gate k = 8 and the mRMR, PCA-ranked and random six-band subsets (3 seeds each) complete the H2 test on BigEarthNet. They are queued on Kaggle for the weekly GPU quota that resets on about 5 Dec 2026; expected by about 7 Dec 2026."));
+c.push(PENDING("Gate k = 8 and the mRMR, PCA-ranked and random six-band subsets (3 seeds each) complete the H2 test on BigEarthNet. They are queued on Kaggle behind the S6/S6c/S7 seeds (started 6 Dec 2026); with two parallel GPU sessions and a 30-hour weekly quota, some of them may move to the following week."));
 
 c.push(H2("6.6 BigEarthNet: physics head, control head and consistency (H3, H4)"));
 c.push(table(["Configuration", "k", "Seeds", "Macro mAP", "Micro mAP", "Macro F1", "Selected bands"], [
@@ -392,7 +396,7 @@ c.push(table(["Configuration", "k", "Seeds", "Macro mAP", "Micro mAP", "Macro F1
 ], [2300, 500, 700, 1200, 1200, 1100, 2000]));
 c.push(caption("Table", "BigEarthNet auxiliary-loss variants (scores ×100). With one seed, differences below about 1.3 points (the k = 4 seed std) are not interpretable."));
 c.push(P("With one seed each, the physics head and the matched control head give the same accuracy at both k = 3 (66.84 vs 66.90) and k = 4 (66.48 vs 66.57). At k = 3 they even select the same three bands, which suggests that the selection is set mainly by the random initialisation rather than by the auxiliary target. The consistency variant at k = 4 scored 67.81 and chose the same four bands as the seed-0 gate without consistency (68.38). None of these single-seed differences can be interpreted yet."));
-c.push(PENDING("Seeds 1 and 2 of S6, S6c (k = 3, 4) and S7 (k = 4) on BigEarthNet are needed for H3 and H4; about 20 GPU hours, planned for the week of 7 Dec 2026. Robustness of S7 vs S5 under the corruptions of Section 6.8 will be added with them."));
+c.push(PENDING("Seeds 1 and 2 of S6, S6c and S7 at k = 4 on BigEarthNet started on Kaggle on 6 Dec 2026 (about 18 GPU hours, two jobs at a time; expected by about 7–8 Dec 2026). The k = 3 seeds follow if the quota allows. Robustness of S7 vs S5 under the corruptions of Section 6.8 will be added with them."));
 
 c.push(H2("6.7 Stability of the learned band selection (H5, selection part)"));
 c.push(table(["Dataset", "k", "Seed 0", "Seed 1", "Seed 2", "Jaccard"], [
@@ -407,7 +411,8 @@ c.push(caption("Table", "Bands chosen by the S5 gate in each seed, and the mean 
 c.push(...figure("report/figures/fig_band_frequency.png", 6.2, 2.8, "How often each band was selected across the nine S5 gate runs per dataset (k = 3, 4, 6 × 3 seeds)."));
 c.push(P("No configuration reaches the 0.5 stability threshold. Overlap grows with k, as expected by chance, and is higher on BigEarthNet than on EuroSAT. Some regularities do appear. On BigEarthNet, SWIR 1 (B11) was chosen in 8 of 9 runs and red (B04) in 6; on EuroSAT, SWIR 2 (B12) was chosen in 6 of 9 runs and narrow NIR (B8A) in 5. At least one SWIR band is present in almost every selection. The gate's band probabilities stay close to 0.5 (0.45–0.56 on EuroSAT, 0.35–0.58 on BigEarthNet), so many band sets score almost the same; the gate is choosing among near-equivalent subsets."));
 c.push(P("Two practical consequences follow. First, the selection should be reported as band frequencies across seeds, not as one chosen set. Second, stable selection probably needs a different recipe, for example a higher learning rate for the gate scores, a temperature schedule or an explicit sparsity loss; we kept the recipe fixed so that EuroSAT and BigEarthNet remain comparable."));
-c.push(PENDING("Stability of the selection under the physics head, control head and consistency loss (multi-seed), and across splits and datasets, will be added when S6, S6c and S7 finish on both datasets."));
+c.push(P("On EuroSAT the auxiliary losses do not make the selection stable either: Jaccard is 0.14 with the physics head, 0.27 with the control head and 0.27 with the consistency loss, against 0.16 for the gate alone at k = 4. SWIR 2 (B12) is again the most frequent choice (8 of these 9 runs)."));
+c.push(PENDING("The same stability analysis on BigEarthNet will be added when its S6, S6c and S7 seeds finish."));
 
 c.push(H2("6.8 BigEarthNet: ensembles, test-time augmentation, robustness and geography"));
 c.push(P("These analyses re-use the saved models; nothing is retrained and nothing is selected on the test set."));
@@ -434,7 +439,7 @@ c.push(table(["Backbone", "Input", "Pretrained", "Seeds", "Macro mAP", "Micro mA
   ["ResNet-50", "RGB", "ImageNet", "3", "queued", "", ""],
 ], [2400, 1100, 1600, 700, 1200, 1200, 800]));
 c.push(caption("Table", "External backbones on BigEarthNet (scores ×100)."));
-c.push(PENDING("These runs are queued on Kaggle for the next weekly GPU quota (from about 5 Dec 2026). A local CPU run of MobileNetV3-Small was timed at about 100 patches per second, about 17 hours per seed, so the GPU route is faster."));
+c.push(PENDING("These runs are queued on Kaggle after the S6/S6c/S7 seeds (queue started 6 Dec 2026); some may fall into the next weekly quota. A local CPU run of MobileNetV3-Small was timed at about 100 patches per second, about 17 hours per seed, so the GPU route is faster."));
 
 c.push(H2("6.10 Explanations and faithfulness (H5)"));
 c.push(table(["Test", "EuroSAT", "BigEarthNet"], [
@@ -470,19 +475,20 @@ c.push(H2("7.1 Status of each hypothesis"));
 c.push(table(["ID", "Verdict so far", "Evidence", "What is still needed"], [
   ["H1", "**Supported** on both datasets", "+1.29 ± 0.29 (EuroSAT grouped, 5/5 seeds); +1.85 geographic; +6.67 at 10 % data; +3.69 ± 0.72 mAP on BigEarthNet (3/3 seeds, bootstrap interval excludes 0)", "—"],
   ["H2", "**Not supported** so far", "Gate k = 4 ≈ RGB+NIR on BigEarthNet; gate k = 6 below fixed 6; on EuroSAT, gate k = 3/4 below the RGB CNN", "Random, mRMR, PCA subsets on both datasets; gate k = 8"],
-  ["H3", "Open (no effect in 1 seed)", "Physics and control heads equal at k = 3 and 4 on BigEarthNet", "Seeds 1–2 on BigEarthNet; EuroSAT S6 vs S6c (running)"],
-  ["H4", "Open", "S7 k = 4: 67.81 (1 seed) vs S5 67.30 ± 1.33", "Multi-seed S7; corrupted test sets; geographic split"],
+  ["H3", "**Not supported** on EuroSAT; open on BigEarthNet", "EuroSAT k = 4: physics 96.59 ± 0.62 vs control 96.84 ± 0.11 (3 seeds); BigEarthNet: equal in 1 seed", "Seeds 1–2 on BigEarthNet (running)"],
+  ["H4", "Open (small gain within noise)", "EuroSAT k = 4: S7 97.08 ± 0.14 vs S5 96.73 ± 0.42; BigEarthNet 67.81 (1 seed) vs 67.30 ± 1.33", "Multi-seed S7 on BigEarthNet; corrupted test sets; geographic split"],
   ["H5", "**Stability part fails**; faithfulness open", "Jaccard 0.13–0.39 < 0.5 on both datasets", "Deletion tests, IG/SHAP"],
   ["H6", "Open", "Gate k = 6 is 0.52 below B8 on EuroSAT (within 1.0); k = 4 is 1.31 below", "Full model S8 at k = 4, 6"],
-  ["H7", "No evidence for the Transformer", "B8 − B3 = −0.20 ± 0.22 on EuroSAT with 29 % more parameters", "Parameter-matched B3w (running)"],
+  ["H7", "**Rejected**", "B8 98.04 ± 0.08 vs parameter-matched CNN B3w 98.28 ± 0.19 on EuroSAT", "—"],
 ], [600, 1900, 3700, 2800], { leftAll: true }));
-c.push(caption("Table", "Hypothesis status on 4 December 2026."));
+c.push(caption("Table", "Hypothesis status on 6 December 2026."));
 c.push(H2("7.2 What the results show"));
 c.push(P("**Spectral information matters most where it is needed most.** The 12-band advantage is modest on the full EuroSAT training set (+1.3 points) because RGB is already strong, but it grows to +6.7 points with 10 % of the labels and to +1.85 points on the geographic split. Reporting only random-split, full-data accuracy, as is common, hides most of the value of the extra bands. The random-forest floor (88.2 % vs 74.7 % with band statistics alone) confirms that the gain comes from spectral content, not from a larger input layer."));
 c.push(P("**A few infrared bands carry most of the gain, but which ones matters little.** On BigEarthNet, RGB+NIR, the fixed six-band set and the gate at k = 4 and k = 6 all land within about one point of each other and about one point below 12 bands. The gate's near-tied band probabilities and its seed-to-seed changes say the same thing from the inside: many subsets that contain at least one NIR and one SWIR band are almost equally good. B11 (BigEarthNet) and B12 (EuroSAT) are the closest to a consistent choice, in line with the Fisher analysis that singled out red and SWIR 2 for the crop classes."));
 c.push(P("**The learned gate is not yet better than simple choices.** Under a fixed protocol, the gate does not beat an obvious hand-picked subset at the same k, and on EuroSAT at k = 3–4 it falls below an RGB CNN. The gate adds a selection problem on top of the classification problem, and with only 30 (EuroSAT) or 20 (BigEarthNet) epochs it may not have time to separate the bands. This is a useful negative result: claims that a learned gate 'discovers' the right bands should be checked against simple baselines and across seeds."));
-c.push(P("**The Transformer adds stability, not accuracy.** On EuroSAT the CNN–Transformer is as accurate as the CNN but has lower seed variance on the grouped split. Whether this is a property of attention or of the extra parameters is what the parameter-matched B3w run will decide."));
-c.push(PENDING("Discussion of the physics head (H3), consistency (H4), faithfulness (H5) and the accuracy–cost trade-off of the full model (H6) will be written once the multi-seed results in Sections 6.4, 6.6, 6.10 and 6.11 are in."));
+c.push(P("**The Transformer adds stability, not accuracy.** On EuroSAT the CNN–Transformer is as accurate as the CNN but has lower seed variance on the grouped split. A CNN widened to the same parameter count is slightly more accurate still (98.28 ± 0.19), so at this scale the attention stage buys some stability but no accuracy."));
+c.push(P("**Physics supervision does not help in this form.** Predicting NDVI and NDMI statistics from the shared features is no better than predicting arbitrary band ratios with a head of the same size, and giving NDVI-type indices to the CNN as extra input channels changes nothing either. The likely reason is that a 12-band CNN already computes such band contrasts in its first layers; the physical prior is redundant rather than wrong. The radiometric consistency loss, which acts on the input rather than on an auxiliary target, is the only addition that moves the gated model in the right direction, and it also reduces seed variance."));
+c.push(PENDING("Discussion of the BigEarthNet side of H3 and H4, faithfulness (H5) and the accuracy–cost trade-off of the full model (H6) will be written once the results in Sections 6.6, 6.10 and 6.11 are in."));
 c.push(H2("7.3 Limitations and threats to validity"));
 c.push(B("**Few seeds for some comparisons.** Three seeds give a rough spread; single-seed BigEarthNet results for S6, S6c and S7 are reported but not interpreted."));
 c.push(B("**One fixed data split per type.** Seed variance measures training variance; split variance is studied only through the three split types."));
@@ -495,7 +501,7 @@ c.push(B("**Compute limits.** EuroSAT runs on a laptop CPU and BigEarthNet on a 
 // 8 Conclusion
 c.push(H1("8. Conclusion and future work"));
 c.push(P("Under a leakage-aware, multi-seed protocol, the extra Sentinel-2 bands consistently improve land-cover classification on both EuroSAT and BigEarthNet, and the improvement is several times larger when labels are scarce or the test region is new. A handful of bands containing near- and short-wave infrared recovers most of the 12-band gain. A learned static band gate, however, has so far not outperformed simple hand-picked subsets and selects different bands in each training run, so its selection should not be read as a stable explanation."));
-c.push(PENDING("Concluding statements on physics guidance, consistency regularisation, faithfulness of the band explanations and the full model's accuracy–cost trade-off will be added when the remaining experiments finish (expected 4–8 Dec 2026)."));
+c.push(PENDING("Concluding statements on physics guidance, consistency regularisation, faithfulness of the band explanations and the full model's accuracy–cost trade-off will be added when the remaining experiments finish (expected 7–9 Dec 2026)."));
 c.push(P("**Future work.** (i) Complete the fixed-subset baselines and the full model S8; (ii) try gate recipes aimed at stable selection (gate-score learning rate, temperature schedules, sparsity loss, longer training); (iii) run deletion tests and IG/SHAP attributions; (iv) evaluate cross-dataset transfer; (v) measure latency and energy for on-board deployment; (vi) run a systematic literature search before final novelty claims."));
 
 // References

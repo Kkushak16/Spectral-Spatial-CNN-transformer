@@ -275,6 +275,19 @@ All aggregated results, including per-seed differences against RGB and 12 bands,
 python scripts/summarize_all.py
 ```
 
+## Work in progress (as of 6 December 2026)
+
+| Experiment | Where | Status | Expected |
+|---|---|---|---|
+| Fixed band subsets at k = 4 and k = 6 (RGB+NIR, mRMR, PCA, random) on EuroSAT, 3 seeds | Local CPU | Running | 7 December |
+| Gate with and without the consistency loss on the geographic split, 3 seeds | Local CPU | Queued | 7 December |
+| Gate + physics head + consistency loss (S8), 3 seeds | Local CPU | Queued | 7 December |
+| BigEarthNet seeds 1 and 2 of the physics-head, control-head and consistency-loss gates | Kaggle GPU | Running | About 8 December |
+| BigEarthNet extra backbones (ResNet-50 RGB, MobileNetV3, EfficientNet-B0), k = 8 gate, mRMR/PCA/random 6-band subsets | Kaggle GPU | Queued | Partly after the weekly GPU quota resets, about 13 December |
+| SHAP, CPU latency, cross-dataset transfer | — | Not scheduled | — |
+
+Tables above are updated as each set of runs finishes. Seeds that have finished but are not yet averaged are in `results/runs/`.
+
 ## Notes
 
 - Model outputs are experimental and should be evaluated on the intended geographic and class distribution before practical use.

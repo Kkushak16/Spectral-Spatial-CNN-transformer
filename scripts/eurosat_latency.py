@@ -19,6 +19,7 @@ import torch
 import yaml
 
 from agrispec import PROJECT_ROOT
+from agrispec.data.eurosat import EuroSATSplit
 from agrispec.models.factory import build_model
 
 MODELS = {
@@ -58,7 +59,8 @@ def main():
             print("skip", label); continue
         rd = PROJECT_ROOT / "results/runs" / runs["run"].iloc[-1]
         cfg = yaml.safe_load(open(rd / "config.yaml"))
-        in_ch = len(cfg["dataset"]["bands"])
+        d = cfg["dataset"]
+        in_ch = len(EuroSATSplit(split_csv=d["split"], norm_yaml=d["norm"], bands=d["bands"], label_set=d["label_set"]).band_names)
         model = build_model(cfg["model"], in_ch, 10)
         if getattr(model, "gate", None) is not None:
             model.gate.freeze()

@@ -266,8 +266,23 @@ Change in test accuracy (points) when the raw test images are scaled or given co
 | Compact CNN, 12 bands | 5 | −1.30 ± 0.22 | −1.41 ± 0.26 | −0.05 ± 0.10 |
 | Gate k = 4 | 3 | −1.75 ± 1.29 | −1.23 ± 0.49 | −0.44 ± 0.76 |
 | Gate k = 4 + consistency loss | 3 | −0.81 ± 0.44 | −0.55 ± 0.07 | −0.27 ± 0.15 |
+| Gate k = 4 + physics head + consistency loss (S8) | 3 | −0.49 ± 0.42 | −0.55 ± 0.24 | −0.04 ± 0.05 |
+| Fixed RGB+NIR, CNN-Transformer | 3 | −2.11 ± 0.21 | −1.23 ± 0.19 | −0.73 ± 0.13 |
 
-The consistency loss halves the loss under gain shifts. Infrared bands make every model almost immune to pixel noise, which costs the RGB model 18 points.
+The consistency loss halves the loss under gain shifts, with or without the physics head. The fixed RGB+NIR input, the most accurate 4-band model on clean data, loses as much as RGB, so the robustness comes from the loss, not from the band count. Infrared bands make every model almost immune to pixel noise, which costs the RGB model 18 points.
+
+### CPU latency (EuroSAT, 64 × 64 patches)
+
+Median of 300 forward passes at batch 1, 10 threads, on the study laptop (`scripts/eurosat_latency.py`, output in `results/latency_eurosat.csv`):
+
+| Model | Bands read | Params | Latency (ms) |
+|---|---|---|---|
+| Compact CNN, RGB | 3 | 1.23 M | 1.58 |
+| Compact CNN, 12 bands | 12 | 1.23 M | 1.74 |
+| CNN-Transformer, 12 bands | 12 | 1.59 M | 2.65 |
+| CNN-Transformer, 4 bands (same as an exported k = 4 gate) | 4 | 1.59 M | 2.61 |
+
+Every model runs in under 3 ms per patch. Reading 4 bands instead of 12 saves almost no compute, because the first convolution is a small part of the network, so band selection saves data volume, not CPU time.
 
 ### Band explanations (EuroSAT, grouped split)
 

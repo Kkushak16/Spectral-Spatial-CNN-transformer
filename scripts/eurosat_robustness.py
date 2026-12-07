@@ -27,6 +27,8 @@ MODELS = {
     "S6 gate + physics k=4": "S6_gate_physics_k4_12band",
     "S6c gate + control k=4": "S6c_gate_control_k4_12band",
     "S7 gate + consistency k=4": "S7_gate_cons_k4_12band",
+    "S8 gate + physics + consistency k=4": "S8_gate_full_k4_12band",
+    "H2 RGB+NIR (fixed 4 bands)": "H2_rgbn_k4",
 }
 
 

@@ -1,0 +1,22 @@
+{
+  "split_hash": "de4e12e7f059",
+  "norm_hash": "deb2872535c3",
+  "band_map_hash": "75bc14ca3963",
+  "bands": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B8A",
+    "B09",
+    "B11",
+    "B12"
+  ],
+  "n_train": 18567,
+  "n_val": 2729,
+  "config_hash": "2a935b7ebc"
+}

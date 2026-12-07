@@ -166,9 +166,9 @@ CNN-Transformer on the official test split (119,825 patches, 19 classes). Values
 | Gate k = 3 + control head | 3 | 1 | 0.669 | 0.835 | 0.586 | 0.736 |
 | RGB+NIR (adds B08) | 4 | 3 | 0.672 ± 0.005 | 0.839 ± 0.006 | 0.605 ± 0.008 | 0.738 ± 0.006 |
 | Learned gate, k = 4 | 4 | 3 | 0.673 ± 0.013 | 0.839 ± 0.009 | 0.599 ± 0.011 | 0.736 ± 0.012 |
-| Gate k = 4 + physics head | 4 | 1 | 0.665 | 0.830 | 0.581 | 0.729 |
-| Gate k = 4 + control head | 4 | 1 | 0.666 | 0.831 | 0.587 | 0.730 |
-| Gate k = 4 + consistency loss | 4 | 1 | 0.678 | 0.842 | 0.603 | 0.743 |
+| Gate k = 4 + physics head | 4 | 3 | 0.667 ± 0.007 | 0.834 ± 0.008 | 0.582 ± 0.021 | 0.732 ± 0.012 |
+| Gate k = 4 + control head | 4 | 3 | 0.665 ± 0.017 | 0.832 ± 0.014 | 0.594 ± 0.016 | 0.731 ± 0.017 |
+| Gate k = 4 + consistency loss | 4 | 3 | 0.678 ± 0.007 | 0.841 ± 0.008 | 0.603 ± 0.009 | 0.742 ± 0.008 |
 | Learned gate, k = 6 | 6 | 3 | 0.672 ± 0.004 | 0.837 ± 0.009 | 0.590 ± 0.015 | 0.735 ± 0.009 |
 | Gate's seed-0 bands (B01, B04, B05, B8A, B11, B12), trained from scratch | 6 | 3 | 0.677 ± 0.009 | 0.837 ± 0.005 | 0.600 ± 0.010 | 0.739 ± 0.007 |
 | All 12 bands | 12 | 3 | 0.685 ± 0.012 | 0.846 ± 0.007 | 0.619 ± 0.014 | 0.746 ± 0.009 |
@@ -179,9 +179,12 @@ Bands chosen by the learned gate in each seed:
 |---|---|---|---|---|
 | k = 3 | B04, B08, B12 | B02, B8A, B11 | B04, B06, B11 | 0.13 |
 | k = 4 | B04, B8A, B11, B12 | B02, B05, B8A, B11 | B03, B05, B08, B11 | 0.27 |
+| k = 4 + physics head | B04, B05, B8A, B12 | B02, B04, B08, B11 | B03, B04, B08, B11 | 0.30 |
+| k = 4 + control head | B01, B04, B8A, B11 | B02, B05, B09, B11 | B03, B05, B08, B11 | 0.21 |
+| k = 4 + consistency loss | B04, B8A, B11, B12 | B02, B07, B11, B12 | B03, B04, B08, B11 | 0.27 |
 | k = 6 | B01, B04, B05, B8A, B11, B12 | B02, B04, B05, B08, B11, B12 | B01, B03, B04, B06, B08, B11 | 0.39 |
 
-Every multispectral input beats RGB, and 12 bands score highest. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. With one seed each so far, the physics auxiliary head scores the same as a control head of equal size, and both chose the same bands as each other, so the head has not yet shown an effect on selection; at k = 4 the two heads also score the same (0.665 and 0.666). The consistency loss at k = 4 scored 0.678 and chose B04, B8A, B11 and B12, the same bands as gate seed 0 without it (0.684). Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
+Every multispectral input beats RGB, and 12 bands score highest. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. Over 3 seeds the physics auxiliary head scores the same as a control head of equal size (0.667 and 0.665 macro mAP), so physics guidance brings no benefit here either. The consistency loss gives the best k = 4 score (0.678) with a smaller spread, but its gain over the gate alone (+0.005) is within seed noise. The chosen bands depend more on the seed than on the loss: seed 1 picks B02 and seed 2 picks B03 in every variant, and B11 is chosen in 11 of 12 runs. Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
 
 Averaging the three seeds' predictions (`scripts/ben_postprocess.py`) raises test macro mAP to 0.710 for 12 bands, 0.700 for the fixed 6 bands, 0.693 for RGB+NIR and 0.669 for RGB.
 
@@ -237,6 +240,20 @@ Auxiliary losses on the k = 4 gate (CNN-Transformer, grouped split, 3 seeds):
 
 The physics head scores no better than the control head of the same size, so on EuroSAT it brings no benefit from physics. The consistency loss gives the highest mean and the smallest spread, but the gain over the gate alone (+0.35 points) is within seed noise. With 4 bands, every gate variant stays about 1 point below the 12-band CNN (0.982).
 
+Fixed band subsets against the learned gate (same CNN-Transformer, grouped split, 3 seeds; the random subset is a different set in each seed):
+
+| Input | k = 4 | k = 6 |
+|---|---|---|
+| Learned gate | 0.967 ± 0.004 | 0.975 ± 0.002 |
+| RGB+NIR (B02, B03, B04, B08) | 0.976 ± 0.001 | — |
+| mRMR subset | 0.968 ± 0.001 | 0.976 ± 0.001 |
+| PCA-loading subset | 0.969 ± 0.001 | 0.976 ± 0.002 |
+| Random subset | 0.973 ± 0.000 | 0.977 ± 0.004 |
+
+The gate never beats the best fixed subset of the same size. At k = 4 it is 0.9 points below RGB+NIR and 0.6 points below a random choice of bands, so learning which bands to read costs accuracy here instead of adding it.
+
+Adding the physics head on top of the consistency loss (S8: gate + physics head + consistency loss, k = 4) scores 0.971 ± 0.001, the same as the consistency loss alone (0.971 ± 0.001). On the geographic split the consistency loss does not help either: 0.917 ± 0.006 with it and 0.917 ± 0.005 without it (k = 4, 3 seeds).
+
 As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 
 ### Robustness to radiometric shifts (EuroSAT, grouped split)
@@ -275,16 +292,12 @@ All aggregated results, including per-seed differences against RGB and 12 bands,
 python scripts/summarize_all.py
 ```
 
-## Work in progress (as of 6 December 2026)
+## Work in progress (as of 7 December 2026)
 
 | Experiment | Where | Status | Expected |
 |---|---|---|---|
-| Fixed band subsets at k = 4 and k = 6 (RGB+NIR, mRMR, PCA, random) on EuroSAT, 3 seeds | Local CPU | Running | 7 December |
-| Gate with and without the consistency loss on the geographic split, 3 seeds | Local CPU | Queued | 7 December |
-| Gate + physics head + consistency loss (S8), 3 seeds | Local CPU | Queued | 7 December |
-| BigEarthNet seeds 1 and 2 of the physics-head, control-head and consistency-loss gates | Kaggle GPU | Running | About 8 December |
-| BigEarthNet extra backbones (ResNet-50 RGB, MobileNetV3, EfficientNet-B0), k = 8 gate, mRMR/PCA/random 6-band subsets | Kaggle GPU | Queued | Partly after the weekly GPU quota resets, about 13 December |
-| SHAP, CPU latency, cross-dataset transfer | — | Not scheduled | — |
+| BigEarthNet extra backbones (ResNet-50 RGB, MobileNetV3, EfficientNet-B0), k = 8 gate, mRMR/PCA/random 6-band subsets | Kaggle GPU | Running | Partly after the weekly GPU quota resets, about 13 December |
+| SHAP, cross-dataset transfer | — | Not scheduled | — |
 
 Tables above are updated as each set of runs finishes. Seeds that have finished but are not yet averaged are in `results/runs/`.
 

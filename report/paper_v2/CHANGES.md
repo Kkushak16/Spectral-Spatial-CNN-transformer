@@ -1,7 +1,7 @@
 # CHANGES: paper v2 compared with the old report
 
 - **Old:** `report/paper_v2/old_report.txt` (the text of `report/AgriSpec_XAI_Research_Report.docx`, built by `report/build_report_docx.js`; 32 pages).
-- **New:** `report/paper_v2/paper.md` and `report/paper_v2/AgriSpec_Paper_v2.docx` (14 A4 pages; the abstract is 235 words, or 249 whitespace-separated tokens).
+- **New:** `report/paper_v2/paper.md` and `report/paper_v2/AgriSpec_Paper_v2.docx` (after revision 3: 11 A4 pages at 10.5 pt body with 0.75 in margins; the abstract is 246 words and is Section 6). Revision 2 is described at the end of this file.
 - **References in this file:** "R#" is a numbered item in the consolidated list of required changes (Section 4 of `review_old_report.md`). "P#" is an item in the review's pending list (Section 6). "M#", "D#", "P#"/"P-" (with a reviewer prefix) and "DA-#" are reviewer comments. "Rule #" is a rule in `research_abstract_intro.md`, Section 3. "U#" is a numbered requirement in the user's brief.
 
 ## Files and how they were produced (writing order, U7)
@@ -12,9 +12,9 @@
 | 2 | `02_results.md` | Section 5 |
 | 3 | `03_introduction.md` | Section 1, written after the results |
 | 4 | `04_abstract.md` | Abstract, written last |
-| 5 | `05_related_work.md`, `06_discussion_limitations.md`, `07_conclusion.md` | Sections 2, 6 and 7 |
+| 5 | `05_related_work.md`, `07_conclusion.md` | Sections 2 and 7 (`06_discussion_limitations.md` was merged into Section 5 in revision 2 and deleted) |
 | 6 | `assemble_paper.py` → `paper.md` | Puts the sections in reading order, numbers the `[@key]` citations by first appearance, appends the references |
-| 7 | `build_paper_docx.js` → `AgriSpec_Paper_v2.docx` | Converts `paper.md` to Word (docx package; styling follows `build_report_docx.js`; DXA table widths; 5 embedded figures) |
+| 7 | `build_paper_docx.js` → `AgriSpec_Paper_v2.docx` | Converts `paper.md` to Word (docx package; styling follows `build_report_docx.js`; DXA table widths; 4 embedded figures after revision 2) |
 | — | `paired_stats.py` → `paired_stats.txt` | Derived statistics: paired 95 % *t*-intervals, chance-level Jaccard, IG stability on seeds 0–2, native-resolution bytes per patch. Reads only `results/` |
 
 To rebuild, run from the project root: `python report/paper_v2/assemble_paper.py`, then `NODE_PATH=<node_modules> node report/paper_v2/build_paper_docx.js`. The PDF check used Word COM: open the file, update fields, SaveAs2 with format 17. Pages were then rendered with PyMuPDF. The output has 14 pages, and pages 1, 5, 7 and 12 were inspected at 110 dpi.
@@ -149,3 +149,83 @@ Every item in Section 6 of the review was removed. No sentence in the new paper 
 - No experiments were added (by instruction). The review items that require new runs are therefore disclosed as limitations instead of resolved. These are: more random subsets (R6), an augmentation-only control (R7), an alternative deletion operator or retraining deletion (R11), an RGB CNN–Transformer or a gate on the CNN (R10), a gate hyperparameter sweep (M8), a noise sweep (R19), BigEarthNet fixed-subset baselines (R4) and BigEarthNet agricultural metrics (R22).
 - The extra literature suggested by the review (Roberts et al. 2017, Ploton et al. 2020, ROAR/Hooker et al. 2019, multispectral foundation models, XAI-in-RS surveys) is not cited, because the brief restricts references to the old list plus the memo. The ROAR-type retraining test is mentioned without a citation.
 - Venues marked unverified in the memo stay unverified.
+
+
+## 6. Revision 2 (user review of the first docx: "paper is ok", plus five requests)
+
+### 6.1 Requested changes and what was done
+
+| # | Request | Done |
+|---|---|---|
+| V1 | Section order: Title, 1 Introduction (ending with contributions), 2 Literature & Survey (ending with the gap and a prior-work table), 3 Methodology (data, splits/leakage, protocol, statistics, baselines-vs-ours table), 4 Model, 5 Results & Discussion (with "Where our methods fail" and limitations), 6 Abstract, 7 Conclusion, References | Done exactly. `assemble_paper.py` ORDER is intro → related work → methodology/model → results → abstract → conclusion. The title block has no abstract under it. The builder renders "6. Abstract" as a normal numbered heading and keeps the shaded abstract box. |
+| V1 | Introduction ends with the contributions | The roadmap sentence after the contributions was removed; the four verb-led contributions are the last thing in Section 1. |
+| V1 | Literature section ends with the gap and a comparison table | New "The gap" paragraph plus Table 1 (prior work vs this study on five controls: learned selection, random-subset control, matched auxiliary control, cross-seed stability check, leakage-aware split). The table is a scoped reading, not a systematic review, and says so. |
+| V1 | Architecture figure only if one exists | None exists in `report/figures`, `assets` or `results`; Section 4 says so in one sentence and specifies every component in text. |
+| V2 | 9–11 pages A4, body ≥ 10 pt (target 10.5–11), margins ≥ 0.75 in | **11 pages** in Word (Word COM page count, PDF render checked). Body 10.5 pt (was 10 pt); margins 0.75 in on all sides (was 2.0 cm ≈ 0.79 in); tables 8.5 pt, references 8.5 pt (unchanged). |
+| V3 | Abstract ≤ 250 words, introduction the strongest part | Abstract text unchanged (235 words), heading changed to "6. Abstract". Introduction rewritten into five argument paragraphs (promise → source of each promise → four missing controls → our design → findings and advice) plus the contribution list. |
+| V4 | Rebuild, render, confirm page count | `paper.md` and `AgriSpec_Paper_v2.docx` rebuilt; 11 pages; all pages inspected on a contact sheet, pages 1 and 9 at 80 dpi. Nothing committed. |
+
+### 6.2 What was cut or merged (from 14 pages to 11 at a larger font)
+
+- **Section 6 (Discussion) merged into Section 5.** Its verdict table became Table 7 (Section 5.6), "Where our methods fail" became Section 5.7 and "Limitations and threats to validity" plus the deviations list became Section 5.8 (referenced from Section 3.3). Every failure statement was kept; the deviations list (eight items) became one paragraph.
+- **Protocol table (old Table 1) → prose** in Section 3.3; the content (optimiser, epochs, augmentation, seeds, decision rule, plan dates) is unchanged.
+- **Baselines-vs-ours table condensed** from one row per run to 10 grouped rows (Table 2), keeping the columns ID, input, model, role, what it tests.
+- **Results tables merged.** EuroSAT split table + low-label table + BigEarthNet band table → one Table 3 (bands value, 7 rows). EuroSAT gate table + BigEarthNet gate/F-Fix6 table → one Table 4 (gate vs fixed subsets, both datasets as columns). Auxiliary-loss table + robustness table → one Table 6. Architecture-control table and cost/latency table → text in Sections 5.5 and 5.2 (all numbers kept). Stability table kept compact (Table 5); IG/occlusion numbers moved into it and the text.
+- **Figures: 5 → 4.** Kept fig_splits + fig_lowdata (side by side), fig_band_frequency (narrowed to 3.6 in), fig_xai_bands (5.6 in). Dropped fig_ben_bands; its numbers are in Table 3/Table 4.
+- **Repetition removed.** The intro roadmap; the separate "what held up" recap in the discussion (now the opening of Section 5.6); per-section restatements of the decision rule; duplicate explanations of the chance-level Jaccard; a conclusion that restated the abstract (now one paragraph plus one open-questions sentence and the code statement).
+- **Related work condensed** to bold-led paragraphs (datasets, leakage, band selection, physics guidance, consistency/robustness, explainability, gap); citations unchanged (26 references, all from the old list plus the memo).
+- **Nothing was removed from the findings.** All numbers in the revised text were carried over from the verified version 1 text or from `paired_stats.txt`; no new numbers were introduced.
+
+### 6.3 Decisions made without the user
+
+- The abstract kept its shaded box in Section 6 so it remains visually identifiable even though it is no longer at the start.
+- Margins were set to the minimum allowed (0.75 in) rather than shrinking the font, because 10.5 pt with 2.0 cm margins gave 12 pages.
+- The "What we did differently" paragraph after Table 2 was kept (the user's original brief asked for the evaluation protocol to be stated next to the baselines table).
+
+## 7. Revision 3 (citation check `citation_check.md` and round-2 review `review_paper_v2.md`)
+
+The reference corrections that the citation check made in `assemble_paper.py` (`REFS`: DOIs, pages, venues for [3], [6], [8], [11], [13], [14], [16], [18]; all "[venue unverified]" marks removed) were kept unchanged. No new references were added.
+
+### 7.1 Citation-check flags
+
+| Flag | Done |
+|---|---|
+| "trained from scratch" for EuroSAT 96.43 % [1] | Removed. Section 2 now says "98.57 % for an ImageNet-pretrained ResNet-50 on RGB, and 96.43 % for ResNet-50 in its main benchmark table". |
+| reBEN split sizes 237,871 / 122,342 / 119,825 | **Verified** against `metadata.parquet` in the repo root (`split` column: train 237,871, validation 122,342, test 119,825; 480,038 rows; no snow or cloud patches remain). Section 3.1 now says the counts come from the official metadata file, after the dataset's removal of snow- and cloud-affected patches. |
+| Intro "[9, 10, 11]" for model-insensitive explanations | Split: "can be insensitive to the model [9], and remote-sensing evaluations question the reliability of attributions [10, 11]". |
+
+### 7.2 Review items applied
+
+| # | Item | Change |
+|---|---|---|
+| R1 | Robustness overclaim | Abstract, intro paragraph 5, contribution 4 and conclusion now say the loss under a +10 % gain shift fell in every seed but the paired interval includes zero (unresolved). |
+| R2 | "No architecture figure is provided" | Sentence deleted. A simple schematic was drawn (`make_fig_model.py` → `fig_model.png`, boxes and arrows only) and added as Figure 1 in Section 4; results figures renumbered 2–5. Reference draft markers were already removed by the citation check. |
+| R3 | Undisclosed rule switch | Section 3.3 defines the plan's one-standard-deviation rule and says it was replaced by the paired interval; Section 5.8 lists it as a deviation (it changes only the S7-vs-S5 ×1.1 verdict); Section 5.4 refers to "the plan's one-standard-deviation rule (Section 3.3)". |
+| R4 | "No more than chance" | Replaced everywhere by "close to the chance level" / "about as much as random subsets do"; Table 7 verdict "rejected: close to chance". |
+| R5 | Abstract | Reviewer's replacement used as the base, with R18 ("among the top four bands on average"), "3–5 seeds per conclusion" (R6), "Under one shared, untuned recipe" and "grouped EuroSAT split"; "static" and "auxiliary" dropped to fit. 246 words (249 whitespace tokens including "%" signs). |
+| R6 | Seed scope | Intro: "Every comparison that a conclusion rests on uses 3–5 seeds …; the random-subset baseline is three subsets with one seed each." |
+| R7 | Two-part research question | Intro paragraph 2 now ends with the two questions (band value; whether components add anything); paragraph 1 has the bridging sentence on near-saturated accuracy. |
+| L188 / R13 | "S7 best gated score on both datasets" | Now "S7 and S8 give the best gated scores (EuroSAT 97.08 and 97.10; S8 was not run on BigEarthNet)". |
+| L162 / R20 | "SWIR in almost every selection" | Now "a SWIR band appears in 7 of the 9 EuroSAT and all 9 BigEarthNet S5 selections" (checked against the selection table in `results/summary_all.md`). |
+| R8 | "Below" vs "not detected" | Section 5.2 title "never beats"; text says the paired intervals resolve none of the differences and that "8 of 9" is a descriptive count over comparisons that share gate runs; Section 5.7 bullet "The gate is never above fixed subsets"; Table 7 H2 verdict "never higher; mean lower in 8 of 9 (descriptive)". |
+| R9 | "largest in … new regions" | "largest when labels are scarce, and at least as large in new regions". |
+| R10 | Single-band collapse bullet | Moved from 5.7 to 5.8 ("Brittleness"), model named (B3: B12 −47 ± 4, B08 −28 ± 7; B8: −41 and −32, checked in `results/xai/xai_bands_B8.json`: 40.7 and 32.4), planned expectation stated. The failure statement is kept. |
+| R11 | Redundancy cuts | Intro paragraph 5 cut from ~230 to ~130 words; Section 5.6 restatements of 5.2–5.4 removed; Section 5 opener cut to one sentence. |
+| R12 | Trend claim without citation | "deep models … increasingly add" → "a common recipe for multispectral deep models adds". |
+| R16 | Claim about [17] | One clause of evidence added (their water-vapour band has a cirrus-like mean of 12.1, their SWIR 2 band a NIR-like mean of 2,599; values from the citation check of [17], Table 2). |
+| R19 | Inconsistent takeaway | Intro and conclusion: "a fixed RGB+NIR subset (or another fixed subset with NIR or SWIR)"; the abstract keeps "a fixed RGB+NIR subset" for length. |
+| R21 | "three additions" | Conclusion: "none of the four additions". |
+| R22 | Bold in Table 6 at ×1.1 | Removed. |
+| R23 | "0.98 [0.74, 1.21]" format | "+0.98 ± 0.10 [+0.74, +1.21]". |
+
+**Not applied:** R14 (Roberts 2017, Ploton 2020, Hooker 2019, TorchGeo): these references are not verified, and the brief forbids unverified additions. R17 (more random draws): needs new experiments. R15 (venue template, abstract first, anonymisation): conflicts with the user's section order; left for submission time. R24: figure legibility was checked visually at 60–90 dpi; no change needed.
+
+### 7.3 Other cuts made to stay within 11 pages
+
+- The "What we did differently" paragraph after Table 2 was removed; the protocol remains in Section 3.3 and intro paragraph 4.
+- Intro paragraph 4 now describes the three components in one sentence (details are in Section 4).
+- The deviations list in 5.8 is written as "planned → run" pairs.
+- Removed from the text: the per-seed EuroSAT *k* = 4 band lists (they are in `results/summary_all.md`); the sentence on fixed-subset seed spread (kept in the 5.7 bullet, "3–8 times"); "Brightness and gain are not what change between European regions" (speculative); one restating sentence in 5.4; the detailed channel 8/9 signatures (shortened to one clause).
+- Figure 4 (band frequency) narrowed to 3.0 in and Figure 5 (XAI) to 5.0 in; reference entries use tighter spacing (8.5 pt kept).
+
+**Result:** 11 A4 pages in Word (Word COM count and PDF render), all pages checked on a contact sheet, page 4 (the new figure) at 90 dpi. Nothing committed.

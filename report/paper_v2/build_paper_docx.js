@@ -13,10 +13,10 @@ const {
 
 const HERE = __dirname;
 const FONT = "Calibri";
-const MARGIN = 1134; // 2.0 cm
+const MARGIN = 1080; // 0.75 in (minimum allowed)
 const W = 11906 - 2 * MARGIN; // A4 text width in DXA
 const HEAD_FILL = "DCE6F0";
-const BODY = 20; // half-points (10 pt)
+const BODY = 21; // half-points (10.5 pt)
 const SMALL = 17; // tables (8.5 pt)
 
 // ---------- inline markup: **bold**, *italic*, `code`, subscripts after λ / italic s ----------
@@ -104,9 +104,8 @@ while (i < md.length) {
   }
   if (line.startsWith("## ")) {
     const t = line.slice(3);
-    inAbstract = t === "Abstract"; inRefs = t === "References";
-    if (inAbstract) c.push(new Paragraph({ children: [new TextRun({ text: "Abstract", bold: true, size: 22, font: FONT, color: "1F3B57" })], spacing: { after: 60 } }));
-    else c.push(H1(t));
+    inAbstract = /Abstract$/.test(t); inRefs = t === "References";
+    c.push(H1(t));
     i++; continue;
   }
   if (line.startsWith("### ")) { c.push(H2(line.slice(4))); i++; continue; }
@@ -162,12 +161,12 @@ while (i < md.length) {
   if (inRefs && /^\[\d+\]/.test(line)) {
     const m = line.match(/^(\[\d+\]) (.*)$/);
     c.push(new Paragraph({ children: [new TextRun({ text: m[1] + " ", bold: true, size: 17, font: FONT }), ...runs(m[2], { size: 17 })],
-      spacing: { after: 30, line: 230 }, indent: { left: 440, hanging: 440 }, alignment: AlignmentType.LEFT }));
+      spacing: { after: 10, line: 225 }, indent: { left: 440, hanging: 440 }, alignment: AlignmentType.LEFT }));
     i++; continue;
   }
   if (inAbstract) {
     const kw = line.startsWith("**Keywords");
-    c.push(new Paragraph({ children: runs(line, { size: 20 }), alignment: AlignmentType.JUSTIFIED,
+    c.push(new Paragraph({ children: runs(line, { size: BODY }), alignment: AlignmentType.JUSTIFIED,
       spacing: { after: kw ? 200 : 80, line: 252 }, indent: { left: 360, right: 360 },
       shading: kw ? undefined : { type: ShadingType.CLEAR, color: "auto", fill: "F2F5F9" },
       border: kw ? undefined : { left: { style: BorderStyle.SINGLE, size: 12, color: "2F6F9F", space: 6 } } }));
@@ -195,7 +194,7 @@ const doc = new Document({
   },
   numbering: { config: numCfg },
   sections: [{
-    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: MARGIN, bottom: 1134, left: MARGIN } } },
+    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN } } },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
       children: [new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "777777", font: FONT })] })] }) },
     children: c,

@@ -173,6 +173,16 @@ CNN-Transformer on the official test split (119,825 patches, 19 classes). Values
 | Gate's seed-0 bands (B01, B04, B05, B8A, B11, B12), trained from scratch | 6 | 3 | 0.677 ± 0.009 | 0.837 ± 0.005 | 0.600 ± 0.010 | 0.739 ± 0.007 |
 | All 12 bands | 12 | 3 | 0.685 ± 0.012 | 0.846 ± 0.007 | 0.619 ± 0.014 | 0.746 ± 0.009 |
 
+External backbones on the same split (1 seed each, so far):
+
+| Backbone | Bands | Params | Macro mAP | Micro mAP | Macro F1 | Micro F1 |
+|---|---|---|---|---|---|---|
+| ResNet-50, ImageNet-pretrained | 3 (RGB) | 23.6 M | 0.676 | 0.834 | 0.636 | 0.748 |
+| MobileNetV3-Small, from scratch | 12 | 1.5 M | 0.670 | 0.840 | 0.589 | 0.736 |
+| EfficientNet-B0, from scratch | 12 | 4.0 M | 0.688 | 0.850 | 0.614 | 0.752 |
+
+A pretrained ResNet-50 on RGB alone scores 2.8 points above our RGB CNN-Transformer and only 0.9 below it with 12 bands, and EfficientNet-B0 on 12 bands matches our 12-band model (0.688 vs 0.685 ± 0.012). The compact CNN-Transformer is therefore not more accurate than standard backbones; its advantage is size.
+
 Bands chosen by the learned gate in each seed:
 
 | Gate | Seed 0 | Seed 1 | Seed 2 | Mean Jaccard overlap |
@@ -307,12 +317,11 @@ All aggregated results, including per-seed differences against RGB and 12 bands,
 python scripts/summarize_all.py
 ```
 
-## Work in progress (as of 7 December 2026)
+## Work in progress (as of 14 December 2026)
 
-| Experiment | Where | Status | Expected |
-|---|---|---|---|
-| BigEarthNet extra backbones (ResNet-50 RGB, MobileNetV3, EfficientNet-B0), k = 8 gate, mRMR/PCA/random 6-band subsets | Kaggle GPU | Running | Partly after the weekly GPU quota resets, about 13 December |
-| SHAP, cross-dataset transfer | — | Not scheduled | — |
+| Experiment | Where | Status |
+|---|---|---|
+| BigEarthNet k = 8 gate, mRMR/PCA/random 6-band subsets, MobileNetV3 on fixed 6 bands | Kaggle GPU | Running, about 1 day |
 
 Tables above are updated as each set of runs finishes. Seeds that have finished but are not yet averaged are in `results/runs/`.
 

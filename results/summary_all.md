@@ -1,6 +1,6 @@
 # AgriSpec-XAI — summary of all finished runs
 
-Generated 2026-12-07 05:28 by `scripts/summarize_all.py` from 111 EuroSAT and 32 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
+Generated 2026-12-14 22:04 by `scripts/summarize_all.py` from 111 EuroSAT and 35 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
 
 Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); BigEarthNet values are test-set scores ×100 (119,825 patches, official split). "1 seed" means no spread is available — not a claim.
 
@@ -82,6 +82,7 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | Model | Bands | Seeds | Mean ± std | Seed range | Δ vs RGB | Δ vs 12 bands |
 |---|---|---|---|---|---|---|
 | CNN-Transformer, RGB | RGB | 3 | 64.79 ± 0.81 | 63.99–65.62 | ref | -3.69 ± 0.72 (n=3, 0/3 up); no overlap |
+| resnet50_imagenet_rgb_ben | RGB | 1 | 67.58 (1 seed) | 67.58–67.58 | +2.81 (n=1, 1/1 up); overlap n/a (1 seed) | -1.68 (n=1, 0/1 up); overlap n/a (1 seed) |
 | S5 learned gate, k=3 | gate k=3 | 3 | 65.53 ± 1.82 | 63.48–66.93 | +0.73 ± 1.35 (n=3, 2/3 up); ranges overlap | -2.96 ± 0.64 (n=3, 0/3 up); no overlap |
 | S6 gate + physics head, k=3 | gate k=3 | 1 | 66.84 (1 seed) | 66.84–66.84 | +2.07 (n=1, 1/1 up); overlap n/a (1 seed) | -2.41 (n=1, 0/1 up); overlap n/a (1 seed) |
 | S6c gate + control head, k=3 | gate k=3 | 1 | 66.90 (1 seed) | 66.90–66.90 | +2.13 (n=1, 1/1 up); overlap n/a (1 seed) | -2.36 (n=1, 0/1 up); overlap n/a (1 seed) |
@@ -93,6 +94,8 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | CNN-Transformer, fixed 6 (gate seed-0 bands) | 6: B01+B04+B05+B8A+B11+B12 | 3 | 67.73 ± 0.90 | 67.20–68.77 | +2.94 ± 0.42 (n=3, 3/3 up); no overlap | -0.76 ± 1.13 (n=3, 1/3 up); ranges overlap |
 | S5 learned gate, k=6 | gate k=6 | 3 | 67.16 ± 0.44 | 66.78–67.64 | +2.37 ± 1.14 (n=3, 3/3 up); no overlap | -1.33 ± 1.64 (n=3, 1/3 up); ranges overlap |
 | CNN-Transformer, 12 bands | 12 | 3 | 68.49 ± 1.22 | 67.08–69.26 | +3.69 ± 0.72 (n=3, 3/3 up); no overlap | ref |
+| efficientnet_b0_12band_ben | 12 | 1 | 68.84 (1 seed) | 68.84–68.84 | +4.07 (n=1, 1/1 up); overlap n/a (1 seed) | -0.42 (n=1, 0/1 up); overlap n/a (1 seed) |
+| mobilenet_v3_small_12band_ben | 12 | 1 | 67.02 (1 seed) | 67.02–67.02 | +2.25 (n=1, 1/1 up); overlap n/a (1 seed) | -2.23 (n=1, 0/1 up); overlap n/a (1 seed) |
 
 ## Full table
 
@@ -156,6 +159,9 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | official | 1 | S6c gate + control head, k=3 | gate k=3 | 1 (0) | 66.90 (1 seed) | 83.55 (1 seed) | 58.57 (1 seed) | 73.58 (1 seed) | 1.61 | — |
 | official | 1 | S6c gate + control head, k=4 | gate k=4 | 3 (0 1 2) | 66.49 ± 1.68 | 83.22 ± 1.37 | 59.44 ± 1.63 | 73.05 ± 1.68 | 1.61 | — |
 | official | 1 | S7 gate + consistency, k=4 | gate k=4 | 3 (0 1 2) | 67.81 ± 0.67 | 84.09 ± 0.82 | 60.25 ± 0.94 | 74.20 ± 0.78 | 1.61 | — |
+| official | 1 | efficientnet_b0_12band_ben | 12 | 1 (0) | 68.84 (1 seed) | 84.99 (1 seed) | 61.40 (1 seed) | 75.21 (1 seed) | 4.03 | — |
+| official | 1 | mobilenet_v3_small_12band_ben | 12 | 1 (0) | 67.02 (1 seed) | 84.03 (1 seed) | 58.89 (1 seed) | 73.64 (1 seed) | 1.54 | — |
+| official | 1 | resnet50_imagenet_rgb_ben | RGB | 1 (0) | 67.58 (1 seed) | 83.43 (1 seed) | 63.55 (1 seed) | 74.80 (1 seed) | 23.55 | — |
 
 ### Learned band selections (stability across seeds)
 

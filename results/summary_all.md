@@ -1,6 +1,6 @@
 # AgriSpec-XAI — summary of all finished runs
 
-Generated 2026-12-14 22:04 by `scripts/summarize_all.py` from 111 EuroSAT and 35 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
+Generated 2026-12-18 03:48 by `scripts/summarize_all.py` from 111 EuroSAT and 38 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
 
 Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); BigEarthNet values are test-set scores ×100 (119,825 patches, official split). "1 seed" means no spread is available — not a claim.
 
@@ -92,7 +92,10 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | S6c gate + control head, k=4 | gate k=4 | 3 | 66.49 ± 1.68 | 64.78–68.13 | +1.70 ± 0.87 (n=3, 3/3 up); ranges overlap | -1.99 ± 0.89 (n=3, 0/3 up); ranges overlap |
 | S7 gate + consistency, k=4 | gate k=4 | 3 | 67.81 ± 0.67 | 67.14–68.48 | +3.01 ± 0.14 (n=3, 3/3 up); no overlap | -0.68 ± 0.75 (n=3, 1/3 up); ranges overlap |
 | CNN-Transformer, fixed 6 (gate seed-0 bands) | 6: B01+B04+B05+B8A+B11+B12 | 3 | 67.73 ± 0.90 | 67.20–68.77 | +2.94 ± 0.42 (n=3, 3/3 up); no overlap | -0.76 ± 1.13 (n=3, 1/3 up); ranges overlap |
+| B8_cnntr_mrmr6_ben | 6: B02+B03+B08+B8A+B11+B12 | 1 | 68.88 (1 seed) | 68.88–68.88 | +4.11 (n=1, 1/1 up); overlap n/a (1 seed) | -0.37 (n=1, 0/1 up); overlap n/a (1 seed) |
+| B8_cnntr_pca6_ben | 6: B02+B06+B07+B8A+B11+B12 | 1 | 68.06 (1 seed) | 68.06–68.06 | +3.29 (n=1, 1/1 up); overlap n/a (1 seed) | -1.20 (n=1, 0/1 up); overlap n/a (1 seed) |
 | S5 learned gate, k=6 | gate k=6 | 3 | 67.16 ± 0.44 | 66.78–67.64 | +2.37 ± 1.14 (n=3, 3/3 up); no overlap | -1.33 ± 1.64 (n=3, 1/3 up); ranges overlap |
+| S5 learned gate, k=8 | gate k=8 | 1 | 68.54 (1 seed) | 68.54–68.54 | +3.78 (n=1, 1/1 up); overlap n/a (1 seed) | -0.71 (n=1, 0/1 up); overlap n/a (1 seed) |
 | CNN-Transformer, 12 bands | 12 | 3 | 68.49 ± 1.22 | 67.08–69.26 | +3.69 ± 0.72 (n=3, 3/3 up); no overlap | ref |
 | efficientnet_b0_12band_ben | 12 | 1 | 68.84 (1 seed) | 68.84–68.84 | +4.07 (n=1, 1/1 up); overlap n/a (1 seed) | -0.42 (n=1, 0/1 up); overlap n/a (1 seed) |
 | mobilenet_v3_small_12band_ben | 12 | 1 | 67.02 (1 seed) | 67.02–67.02 | +2.25 (n=1, 1/1 up); overlap n/a (1 seed) | -2.23 (n=1, 0/1 up); overlap n/a (1 seed) |
@@ -149,11 +152,14 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 |---|---|---|---|---|---|---|---|---|---|---|
 | official | 1 | CNN-Transformer, 12 bands | 12 | 3 (0 1 2) | 68.49 ± 1.22 | 84.59 ± 0.69 | 61.92 ± 1.35 | 74.57 ± 0.85 | 1.61 | — |
 | official | 1 | CNN-Transformer, fixed 6 (gate seed-0 bands) | 6: B01+B04+B05+B8A+B11+B12 | 3 (0 1 2) | 67.73 ± 0.90 | 83.74 ± 0.50 | 60.01 ± 1.04 | 73.87 ± 0.73 | 1.61 | — |
+| official | 1 | B8_cnntr_mrmr6_ben | 6: B02+B03+B08+B8A+B11+B12 | 1 (0) | 68.88 (1 seed) | 84.37 (1 seed) | 61.53 (1 seed) | 74.54 (1 seed) | 1.61 | — |
+| official | 1 | B8_cnntr_pca6_ben | 6: B02+B06+B07+B8A+B11+B12 | 1 (0) | 68.06 (1 seed) | 84.14 (1 seed) | 60.40 (1 seed) | 74.30 (1 seed) | 1.61 | — |
 | official | 1 | CNN-Transformer, RGB | RGB | 3 (0 1 2) | 64.79 ± 0.81 | 82.71 ± 0.46 | 57.10 ± 1.48 | 72.25 ± 0.70 | 1.61 | — |
 | official | 1 | CNN-Transformer, RGB+NIR | RGB+NIR | 3 (0 1 2) | 67.23 ± 0.45 | 83.94 ± 0.60 | 60.52 ± 0.84 | 73.80 ± 0.62 | 1.61 | — |
 | official | 1 | S5 learned gate, k=3 | gate k=3 | 3 (0 1 2) | 65.53 ± 1.82 | 82.53 ± 1.30 | 56.54 ± 1.61 | 72.50 ± 1.37 | 1.61 | — |
 | official | 1 | S5 learned gate, k=4 | gate k=4 | 3 (0 1 2) | 67.30 ± 1.33 | 83.87 ± 0.94 | 59.93 ± 1.15 | 73.61 ± 1.19 | 1.61 | — |
 | official | 1 | S5 learned gate, k=6 | gate k=6 | 3 (0 1 2) | 67.16 ± 0.44 | 83.67 ± 0.89 | 59.00 ± 1.54 | 73.53 ± 0.86 | 1.61 | — |
+| official | 1 | S5 learned gate, k=8 | gate k=8 | 1 (0) | 68.54 (1 seed) | 84.90 (1 seed) | 60.47 (1 seed) | 74.75 (1 seed) | 1.61 | — |
 | official | 1 | S6 gate + physics head, k=3 | gate k=3 | 1 (0) | 66.84 (1 seed) | 83.58 (1 seed) | 57.96 (1 seed) | 73.59 (1 seed) | 1.61 | — |
 | official | 1 | S6 gate + physics head, k=4 | gate k=4 | 3 (0 1 2) | 66.73 ± 0.74 | 83.44 ± 0.78 | 58.15 ± 2.11 | 73.24 ± 1.16 | 1.61 | — |
 | official | 1 | S6c gate + control head, k=3 | gate k=3 | 1 (0) | 66.90 (1 seed) | 83.55 (1 seed) | 58.57 (1 seed) | 73.58 (1 seed) | 1.61 | — |
@@ -179,6 +185,7 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | BigEarthNet | S5_gate_k3_ben | 3 | s0:B04,B08,B12; s1:B02,B8A,B11; s2:B04,B06,B11 | 0.13 |
 | BigEarthNet | S5_gate_k4_ben | 3 | s0:B04,B8A,B11,B12; s1:B02,B05,B8A,B11; s2:B03,B05,B08,B11 | 0.27 |
 | BigEarthNet | S5_gate_k6_ben | 3 | s0:B01,B04,B05,B8A,B11,B12; s1:B02,B04,B05,B08,B11,B12; s2:B01,B03,B04,B06,B08,B11 | 0.39 |
+| BigEarthNet | S5_gate_k8_ben | 1 | s0:B01,B04,B05,B06,B07,B8A,B11,B12 | — (1 seed) |
 | BigEarthNet | S6_gate_physics_k3_ben | 1 | s0:B04,B8A,B12 | — (1 seed) |
 | BigEarthNet | S6_gate_physics_k4_ben | 3 | s0:B04,B05,B8A,B12; s1:B02,B04,B08,B11; s2:B03,B04,B08,B11 | 0.30 |
 | BigEarthNet | S6c_gate_control_k3_ben | 1 | s0:B04,B8A,B12 | — (1 seed) |

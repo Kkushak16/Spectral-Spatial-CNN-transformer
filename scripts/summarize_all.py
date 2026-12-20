@@ -368,7 +368,7 @@ def write_md(path, summ, head, excluded, n_runs, stamp):
     L = [f"# AgriSpec-XAI — summary of all finished runs", "",
          f"Generated {stamp} by `scripts/summarize_all.py` from {n_runs['EuroSAT']} EuroSAT and {n_runs['BigEarthNet']} BigEarthNet valid runs. "
          "Rerun the script after new runs land; nothing here is edited by hand.", "",
-         "Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); BigEarthNet values are test-set "
+         "Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches; 5,704 for the geographic split); BigEarthNet values are test-set "
          "scores ×100 (119,825 patches, official split). \"1 seed\" means no spread is available — not a claim.", "",
          "## Headline: RGB vs band subsets vs 12 bands", "",
          "Δ = config − reference on the primary metric (EuroSAT test accuracy, BigEarthNet test macro mAP), paired by seed "

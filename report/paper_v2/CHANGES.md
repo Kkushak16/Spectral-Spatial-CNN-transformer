@@ -229,3 +229,38 @@ The reference corrections that the citation check made in `assemble_paper.py` (`
 - Figure 4 (band frequency) narrowed to 3.0 in and Figure 5 (XAI) to 5.0 in; reference entries use tighter spacing (8.5 pt kept).
 
 **Result:** 11 A4 pages in Word (Word COM count and PDF render), all pages checked on a contact sheet, page 4 (the new figure) at 90 dpi. Nothing committed.
+
+## 8. Revision 4 (20 December 2026): new BigEarthNet results, training methods, third review
+
+### 8.1 New results added (all seed 0 only, marked "1 seed")
+
+| Result | Where |
+|---|---|
+| F-mRMR 68.88, F-PCA 68.06, F-Rand 66.35 at *k* = 6 on BigEarthNet | Table 4, Section 5.2. They are not part of the "8 of 9" count, which covers the original comparisons. |
+| S5 gate at *k* = 8: 68.54 | Table 4, one sentence in 5.2 (no fixed eight-band control exists). |
+| ResNet-50 (ImageNet, RGB) 67.58; EfficientNet-B0 68.84; MobileNetV3-Small 67.02 (12 bands) and 64.67 (F-Fix6) | New Table 7 and "Standard backbones" in 5.5; the verdict table is now Table 8. |
+
+### 8.2 Training methods
+
+The abstract and Section 3.3 now name the modern training methods: batch normalisation, residual connections, ReLU, dropout 0.2, AdamW, weight decay, one-cycle learning rate, flips and rotations, and mixed precision (GPU runs only). Section 3.3 states that they are standard practice, not contributions. New references were checked against arXiv, Crossref or PMLR: AlexNet, batch normalisation, AdamW, one-cycle, mixed precision, EfficientNet, MobileNetV3, Hooker et al.
+
+### 8.3 Errors corrected (third review, `review_paper_v3.md`; each checked against the raw files)
+
+| Item | Before | Now |
+|---|---|---|
+| C1 | The gate "never beats fixed or random subsets" | "no resolved advantage"; one random subset per dataset scores below all gate seeds (97.26; 66.35) |
+| C2 | Gate probabilities 0.45–0.56 / 0.35–0.58 (seed 0, *k* = 4 only) | 0.41–0.65 / 0.21–0.85 over all nine S5 runs; flat scores are only part of the cause |
+| C3 | "The selection landscape is flat" stated as a finding | An untested possible explanation |
+| C4 | All three splits have 5,400 test patches | The geographic split has 18,567 / 2,729 / 5,704 patches and different class shares |
+| C5 | "With few labels, use all bands" | Limited to training from scratch; pretrained models listed as untested |
+| C7–C11, C14–C16 | | Data volume of cheaper fixed sets; Transformer verdict limited to EuroSAT; parameters vs compute; uncorrected interval; European scope; B8 size on both datasets |
+
+Not applied: C12 except Hooker et al. (the other references are unverified); C13 (venue format, left for submission); C17 and C18 (polish).
+
+### 8.4 Cuts made to stay at 11 pages
+
+- The band-frequency figure was removed (the counts are in 5.3; all selections are in `results/summary_all.md`). The attribution figure is now Figure 4.
+- Removed from the text: the random-forest sentence in 5.1 (still in 3.1), the pre-export latency (2.76 ms), the EuroSAT seed-1 band pattern, B8's smaller seed spread, the planned expectation about B07 and B8A, the note that agricultural F1 is EuroSAT only, the TOA/Level-2A note in 5.6, and the conclusion's advice to other authors (still in contribution 4).
+- Section 5.7 was shortened where it repeated 5.2–5.5. arXiv numbers were dropped from references that have a DOI.
+
+**Result:** 11 A4 pages (Word count), abstract 250 words, 34 references.

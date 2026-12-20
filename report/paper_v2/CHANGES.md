@@ -264,3 +264,17 @@ Not applied: C12 except Hooker et al. (the other references are unverified); C13
 - Section 5.7 was shortened where it repeated 5.2–5.5. arXiv numbers were dropped from references that have a DOI.
 
 **Result:** 11 A4 pages (Word count), abstract 250 words, 34 references.
+
+## 9. Audit against the code (20 December 2026, after revision 4)
+
+| Item | Change |
+|---|---|
+| Gate gradient | Section 4 said "straight-through softmax"; the code (`gate.py`) uses a sigmoid. Corrected. |
+| S7 loss | Section 4 omitted the 0.5 weights on the KL term and on the second view's cross-entropy. Added. |
+| Normalisation in the low-label arm | Now stated: the constants come from the full training split. |
+| Undisclosed deviations | The planned ResNet-50 on EuroSAT (B1) and the CNN initialised from RGB weights (B4) were never run; added to 5.8. |
+| New finding | Half of the 12-band gain comes from PermanentCrop vs HerbaceousVegetation (40.8 to 6.2 confusions; all errors 164.8 to 95.0). Added to 5.1; source `scripts/confusion_pairs.py`. |
+
+Checked and found correct: band rankings use training data only, no neighbour group crosses the grouped or geographic split, low-label subsets are nested and inside the training split, and checkpoints are chosen on validation data only. All 20-epoch BigEarthNet runs in the tables completed.
+
+Seeds 1 and 2 of the single-seed BigEarthNet runs were started on 20 December; the paper still reports seed 0 only.

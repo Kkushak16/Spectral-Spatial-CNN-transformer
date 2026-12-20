@@ -76,7 +76,7 @@ def main():
         df = g[["idx", "path", "class", "label", "group"]].copy()
         df["geo_block"] = geo_key
         df["split"] = s
-        # nested low-data subsets (10 % subset of 20 % subset of 50 % is not required; independent stratified draws)
+        # the shared random_state makes the subsets nested: 10 % is inside 20 %, which is inside 50 %
         for frac in (0.1, 0.2, 0.5):
             df[f"lowdata_{int(frac * 100)}"] = lowdata(s, frac)
         out = P / f"splits/eurosat_{name}_s{SPLIT_SEED}.csv"

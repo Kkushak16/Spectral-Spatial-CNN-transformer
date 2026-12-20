@@ -38,17 +38,34 @@
 * k and λ chosen on validation only; test evaluated once per final configuration.
 * Success criterion: improvement larger than the seed std on both full-data and 10 %-data at equal (±10 %) parameters. H6 margin = 1.0 point.
 
+## Outcome of the class-pair predictions (20 December 2026)
+
+Source: `results/confusion_pairs.md` (grouped split, 5 seeds, RGB CNN vs 12-band CNN, confused test patches).
+
+| Pair | Outcome |
+|---|---|
+| Forest vs Herbaceous | No benefit seen: 1.6 with RGB, 2.6 with 12 bands; this pair is already rare. |
+| Annual vs Permanent Crop | Fewer confusions with 12 bands: 18.4 to 12.4. |
+| Annual Crop vs Pasture | No change: 12.2 and 12.4. |
+| Gate at k = 3 or 4 includes B04 or B12 | Holds in 4 of 6 EuroSAT gates. |
+| River vs SeaLake | As predicted, confusion persists: 3.8 and 3.4. |
+| Industrial vs Residential | Fewer confusions: 8.6 to 5.4. Whether SWIR causes this was not tested. |
+| Highway vs River | Fewer confusions: 11.0 to 7.0, within about one seed std. |
+| Deleting B08 has a small effect | Wrong at test time: it costs the 12-band CNN 28 ± 7 points. The retrained variant was not run. |
+
+The largest effect was not predicted: PermanentCrop vs HerbaceousVegetation falls from 40.8 to 6.2.
+
 ## Baseline ladder status
 
 | ID | Input | Model | Status |
 |---|---|---|---|
 | B0 | per-band mean/std | random forest | **done** (88.2 ± 0.2 % test, 12 bands; 74.7 % RGB) |
-| B1 | RGB | ResNet-50 ImageNet-pretrained, 224 px | deferred to GPU (D-018) |
-| B2 | RGB | compact CNN (same as B3), scratch | running |
-| B3 | 12 bands | compact CNN, scratch | running |
-| B4 | 12 bands | B3 with first conv from pretrained RGB weights | to do |
-| B5 | 12 bands + NDs | B3 | to do |
-| B6 | 12 bands | B3 + SE on features | config ready |
-| B7 | 12 bands | B3 + soft SE on input bands | config ready |
-| B8 | 12 bands | CNN → Transformer (64 tokens) | running |
-| S1–S8 | subsets / gate / physics / consistency | — | Phase 8 |
+| B1 | RGB | ResNet-50 ImageNet-pretrained, 224 px | not run on EuroSAT; run on BigEarthNet RGB |
+| B2 | RGB | compact CNN (same as B3), scratch | **done** |
+| B3 | 12 bands | compact CNN, scratch | **done** |
+| B4 | 12 bands | B3 with first conv from pretrained RGB weights | not run |
+| B5 | 12 bands + NDs | B3 | **done** |
+| B6 | 12 bands | B3 + SE on features | **done** |
+| B7 | 12 bands | B3 + soft SE on input bands | **done** |
+| B8 | 12 bands | CNN → Transformer (64 tokens) | **done** |
+| S1–S8 | subsets / gate / physics / consistency | — | **done** at 3 seeds; S1 with 3 of the planned 20 random draws |

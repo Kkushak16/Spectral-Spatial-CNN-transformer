@@ -1,5 +1,7 @@
 # Phase report — AgriSpec-XAI (PG-ASST / COPS)
 
+> **Historical document, last updated 28 November 2026.** Items marked running, queued or open below have since finished or were dropped. Current results are in `results/summary_all.md`, current status is in `README.md`, and the conclusions are in `report/paper_v2/paper.md`.
+
 Updated 2026-11-28 (Phases 0–6 unchanged since 2026-11-12; Phases 7–9 rewritten with multi-seed EuroSAT and BigEarthNet results). For each phase: **what was done · what was used · what is special · what was achieved · gate**.
 Numbers are measured by the named script unless marked as from a paper.
 

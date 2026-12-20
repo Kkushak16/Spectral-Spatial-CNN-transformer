@@ -21,6 +21,7 @@ results/*
 !results/summary_all.csv
 !results/summary_all.md
 !results/summary_headline.csv
+!results/confusion_pairs.md
 !results/xai/
 !results/robustness_eurosat.csv
 !results/robustness_eurosat.md

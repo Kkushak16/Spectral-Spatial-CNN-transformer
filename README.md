@@ -207,7 +207,7 @@ Bands chosen by the learned gate in each seed:
 | k = 4 + consistency loss | B04, B8A, B11, B12 | B02, B07, B11, B12 | B03, B04, B08, B11 | 0.27 |
 | k = 6 | B01, B04, B05, B8A, B11, B12 | B02, B04, B05, B08, B11, B12 | B01, B03, B04, B06, B08, B11 | 0.39 |
 
-Every multispectral input beats RGB, and 12 bands score highest. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. Over 3 seeds the physics auxiliary head scores the same as a control head of equal size (0.667 and 0.665 macro mAP), so physics guidance brings no benefit here either. The consistency loss gives the best k = 4 score (0.678) with a smaller spread, but its gain over the gate alone (+0.005) is within seed noise. The chosen bands depend more on the seed than on the loss: seed 1 picks B02 and seed 2 picks B03 in every variant, and B11 is chosen in 11 of 12 runs. Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
+Every multispectral input beats RGB on average, and 12 bands have the highest 3-seed mean. The learned gate does not yet beat a hand-picked RGB+NIR input at k = 4, and each seed selects a different band set; only a shortwave-infrared band (B11 or B12) is chosen in every seed. Over 3 seeds the physics auxiliary head scores the same as a control head of equal size (0.667 and 0.665 macro mAP), so physics guidance brings no benefit here either. The consistency loss gives the best k = 4 score (0.678) with a smaller spread, but its gain over the gate alone (+0.005) is within seed noise. The chosen bands depend more on the seed than on the loss: seed 1 picks B02 and seed 2 picks B03 in every variant, and B11 is chosen in 11 of 12 runs. Seed 0 of the k = 6 gate comes from `ben_s5_gate_k6/`; seeds 1 and 2 come from `ben_s5_gate_k6_rerun/`, because the first attempts hit the Kaggle time limit. Runs that stopped early are kept in `results/runs/_incomplete/` and are excluded from the averages.
 
 Averaging the three seeds' predictions (`scripts/ben_postprocess.py`) raises test macro mAP to 0.710 for 12 bands, 0.700 for the fixed 6 bands, 0.693 for RGB+NIR and 0.669 for RGB.
 
@@ -231,7 +231,7 @@ Learned gate on the CNN-Transformer, grouped split, 3 seeds:
 | k = 4 | 0.967 ± 0.004 | 0.16 |
 | k = 6 | 0.975 ± 0.002 | 0.34 |
 
-Twelve bands beat RGB in every seed on all three splits, by 1.0 to 1.9 points. The CNN-Transformer matches but does not beat the 12-band CNN. The 12-band advantage grows as training labels get scarcer (grouped split, 3 seeds; full data uses 5):
+Twelve bands beat RGB in every seed on all three splits, by 1.0 to 1.9 points. The CNN-Transformer matches but does not beat the 12-band CNN. Half of the gain comes from one class pair: confusions between PermanentCrop and HerbaceousVegetation fall from 40.8 to 6.2 test patches (`results/confusion_pairs.md`). The 12-band advantage grows as training labels get scarcer (grouped split, 3 seeds; full data uses 5):
 
 | Training data | RGB CNN | 12-band CNN | Gain |
 |---|---|---|---|
@@ -277,7 +277,7 @@ The gate never beats the best fixed subset of the same size. At k = 4 it is 0.9 
 
 Adding the physics head on top of the consistency loss (S8: gate + physics head + consistency loss, k = 4) scores 0.971 ± 0.001, the same as the consistency loss alone (0.971 ± 0.001). On the geographic split the consistency loss does not help either: 0.917 ± 0.006 with it and 0.917 ± 0.005 without it (k = 4, 3 seeds).
 
-As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.45 and 0.56, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
+As on BigEarthNet, the gate picks a different band set in each seed: its band probabilities stay between 0.41 and 0.65, and only B12 (6 of 9 gate runs), B8A (5) and B08 (4) recur. Report the gate as band frequency across seeds, not as a single chosen set.
 
 ### Robustness to radiometric shifts (EuroSAT, grouped split)
 
@@ -292,7 +292,7 @@ Change in test accuracy (points) when the raw test images are scaled or given co
 | Gate k = 4 + physics head + consistency loss (S8) | 3 | −0.49 ± 0.42 | −0.55 ± 0.24 | −0.04 ± 0.05 |
 | Fixed RGB+NIR, CNN-Transformer | 3 | −2.11 ± 0.21 | −1.23 ± 0.19 | −0.73 ± 0.13 |
 
-The consistency loss halves the loss under gain shifts, with or without the physics head. The fixed RGB+NIR input, the most accurate 4-band model on clean data, loses as much as RGB, so the robustness comes from the loss, not from the band count. Infrared bands make every model almost immune to pixel noise, which costs the RGB model 18 points.
+The consistency loss lowers the mean loss under gain shifts, with or without the physics head. Against the gate alone the gain at × 1.1 appears in all three seeds (+0.69 points), but its paired 95 % interval [−0.38, +1.75] includes zero. The fixed RGB+NIR input, the most accurate 4-band model on clean data, loses as much as RGB, so a low band count alone does not bring robustness. Infrared bands make every model almost immune to pixel noise, which costs the RGB model 18 points.
 
 ### CPU latency (EuroSAT, 64 × 64 patches)
 
@@ -322,7 +322,7 @@ Integrated Gradients (IG) and band occlusion on the 12-band models, 5 seeds each
   <img src="report/figures/fig_xai_bands.png" alt="Per-band IG share and occlusion drop, and deletion curves, for the 12-band CNN" width="900">
 </p>
 
-The attributions are faithful and, unlike the gate's selections (Jaccard 0.13–0.34), stable across seeds. Blue, red and SWIR 2 matter most; the water-vapour band B09 matters least. Removing even one band at test time costs 4–47 points, so the 12-band models have no redundancy against a missing band.
+The attributions are faithful under mean-replacement deletion and, unlike the gate's selections (Jaccard 0.13–0.34), stable across seeds. Blue, red and SWIR 2 matter most; the water-vapour band B09 matters least. Removing even one band at test time costs 4–47 points, so the 12-band models have no redundancy against a missing band.
 
 All aggregated results, including per-seed differences against RGB and 12 bands, are in `results/summary_all.md` and `results/summary_all.csv`. Rebuild them with:
 
@@ -332,7 +332,9 @@ python scripts/summarize_all.py
 
 ## Status (20 December 2026)
 
-All scheduled EuroSAT and BigEarthNet runs are finished. SHAP and cross-dataset transfer were not run.
+Seeds 1 and 2 of the single-seed BigEarthNet runs (fixed 6-band subsets, external backbones, gate k = 8) are training on Kaggle. All other runs are finished.
+
+Planned but not run: ≥ 20 random subsets per k (3 were run), the pretrained ResNet-50 on EuroSAT (B1), the CNN initialised from RGB weights (B4), band-drop robustness, retraining-based deletion, SHAP and cross-dataset transfer.
 
 ## Notes
 

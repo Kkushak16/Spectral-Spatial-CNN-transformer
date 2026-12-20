@@ -1,6 +1,6 @@
 # AgriSpec-XAI — summary of all finished runs
 
-Generated 2026-12-18 03:48 by `scripts/summarize_all.py` from 111 EuroSAT and 38 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
+Generated 2026-12-20 15:20 by `scripts/summarize_all.py` from 111 EuroSAT and 40 BigEarthNet valid runs. Rerun the script after new runs land; nothing here is edited by hand.
 
 Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); BigEarthNet values are test-set scores ×100 (119,825 patches, official split). "1 seed" means no spread is available — not a claim.
 
@@ -94,6 +94,8 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | CNN-Transformer, fixed 6 (gate seed-0 bands) | 6: B01+B04+B05+B8A+B11+B12 | 3 | 67.73 ± 0.90 | 67.20–68.77 | +2.94 ± 0.42 (n=3, 3/3 up); no overlap | -0.76 ± 1.13 (n=3, 1/3 up); ranges overlap |
 | B8_cnntr_mrmr6_ben | 6: B02+B03+B08+B8A+B11+B12 | 1 | 68.88 (1 seed) | 68.88–68.88 | +4.11 (n=1, 1/1 up); overlap n/a (1 seed) | -0.37 (n=1, 0/1 up); overlap n/a (1 seed) |
 | B8_cnntr_pca6_ben | 6: B02+B06+B07+B8A+B11+B12 | 1 | 68.06 (1 seed) | 68.06–68.06 | +3.29 (n=1, 1/1 up); overlap n/a (1 seed) | -1.20 (n=1, 0/1 up); overlap n/a (1 seed) |
+| B8_cnntr_random6_ben | 6: B01+B02+B04+B06+B07+B09 | 1 | 66.35 (1 seed) | 66.35–66.35 | +1.58 (n=1, 1/1 up); overlap n/a (1 seed) | -2.91 (n=1, 0/1 up); overlap n/a (1 seed) |
+| mobilenet_v3_small_fixed6_ben | 6: B01+B04+B05+B8A+B11+B12 | 1 | 64.67 (1 seed) | 64.67–64.67 | -0.10 (n=1, 0/1 up); overlap n/a (1 seed) | -4.59 (n=1, 0/1 up); overlap n/a (1 seed) |
 | S5 learned gate, k=6 | gate k=6 | 3 | 67.16 ± 0.44 | 66.78–67.64 | +2.37 ± 1.14 (n=3, 3/3 up); no overlap | -1.33 ± 1.64 (n=3, 1/3 up); ranges overlap |
 | S5 learned gate, k=8 | gate k=8 | 1 | 68.54 (1 seed) | 68.54–68.54 | +3.78 (n=1, 1/1 up); overlap n/a (1 seed) | -0.71 (n=1, 0/1 up); overlap n/a (1 seed) |
 | CNN-Transformer, 12 bands | 12 | 3 | 68.49 ± 1.22 | 67.08–69.26 | +3.69 ± 0.72 (n=3, 3/3 up); no overlap | ref |
@@ -154,6 +156,7 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | official | 1 | CNN-Transformer, fixed 6 (gate seed-0 bands) | 6: B01+B04+B05+B8A+B11+B12 | 3 (0 1 2) | 67.73 ± 0.90 | 83.74 ± 0.50 | 60.01 ± 1.04 | 73.87 ± 0.73 | 1.61 | — |
 | official | 1 | B8_cnntr_mrmr6_ben | 6: B02+B03+B08+B8A+B11+B12 | 1 (0) | 68.88 (1 seed) | 84.37 (1 seed) | 61.53 (1 seed) | 74.54 (1 seed) | 1.61 | — |
 | official | 1 | B8_cnntr_pca6_ben | 6: B02+B06+B07+B8A+B11+B12 | 1 (0) | 68.06 (1 seed) | 84.14 (1 seed) | 60.40 (1 seed) | 74.30 (1 seed) | 1.61 | — |
+| official | 1 | B8_cnntr_random6_ben | 6: B01+B02+B04+B06+B07+B09 | 1 (0) | 66.35 (1 seed) | 83.54 (1 seed) | 59.30 (1 seed) | 73.69 (1 seed) | 1.61 | — |
 | official | 1 | CNN-Transformer, RGB | RGB | 3 (0 1 2) | 64.79 ± 0.81 | 82.71 ± 0.46 | 57.10 ± 1.48 | 72.25 ± 0.70 | 1.61 | — |
 | official | 1 | CNN-Transformer, RGB+NIR | RGB+NIR | 3 (0 1 2) | 67.23 ± 0.45 | 83.94 ± 0.60 | 60.52 ± 0.84 | 73.80 ± 0.62 | 1.61 | — |
 | official | 1 | S5 learned gate, k=3 | gate k=3 | 3 (0 1 2) | 65.53 ± 1.82 | 82.53 ± 1.30 | 56.54 ± 1.61 | 72.50 ± 1.37 | 1.61 | — |
@@ -167,6 +170,7 @@ Mean ± sample std over seeds. EuroSAT values in % (test set, 5,400 patches); Bi
 | official | 1 | S7 gate + consistency, k=4 | gate k=4 | 3 (0 1 2) | 67.81 ± 0.67 | 84.09 ± 0.82 | 60.25 ± 0.94 | 74.20 ± 0.78 | 1.61 | — |
 | official | 1 | efficientnet_b0_12band_ben | 12 | 1 (0) | 68.84 (1 seed) | 84.99 (1 seed) | 61.40 (1 seed) | 75.21 (1 seed) | 4.03 | — |
 | official | 1 | mobilenet_v3_small_12band_ben | 12 | 1 (0) | 67.02 (1 seed) | 84.03 (1 seed) | 58.89 (1 seed) | 73.64 (1 seed) | 1.54 | — |
+| official | 1 | mobilenet_v3_small_fixed6_ben | 6: B01+B04+B05+B8A+B11+B12 | 1 (0) | 64.67 (1 seed) | 83.30 (1 seed) | 56.11 (1 seed) | 72.78 (1 seed) | 1.54 | — |
 | official | 1 | resnet50_imagenet_rgb_ben | RGB | 1 (0) | 67.58 (1 seed) | 83.43 (1 seed) | 63.55 (1 seed) | 74.80 (1 seed) | 23.55 | — |
 
 ### Learned band selections (stability across seeds)
